@@ -176,18 +176,53 @@ def slugify(sci):
 def load_taxonomy_genera():
     path = _abs("data/taxonomy.json")
     if not os.path.exists(path):
-        return {}, []
+        return {}, [], {}
     with open(path, encoding="utf-8") as fh:
         nodes = json.load(fh).get("nodes", {})
     by_name = {}
     every = []
+    class_of = {}
     for nid, node in nodes.items():
         if node.get("rank") != "属":
             continue
         name = node.get("name") or ""
         by_name.setdefault(name.lower(), nid)
         every.append((nid, name, node.get("obs") or 0))
-    return by_name, every
+        parent = node.get("parent")
+        while parent and parent in nodes:
+            pnode = nodes[parent]
+            if pnode.get("rank") == "纲":
+                class_of[nid] = pnode.get("name") or "未知纲"
+                break
+            parent = pnode.get("parent")
+    return by_name, every, class_of
+
+
+def balanced_genera(candidates, class_of, class_counts, count):
+    """Pick genera inversely weighted by their class's current bank size.
+
+    A class already containing many bank species (insects, flowering plants)
+    gets fewer random draws, while rare classes still remain eligible.
+    """
+    remaining = list(candidates)
+    picked = []
+    for _ in range(count):
+        if not remaining:
+            break
+        weights = []
+        for nid, _, _ in remaining:
+            size = class_counts.get(class_of.get(nid, "未知纲"), 0)
+            weights.append(1.0 / (1.0 + size / 40.0))
+        total = sum(weights)
+        r = random.random() * total
+        hit = len(remaining) - 1
+        for i, w in enumerate(weights):
+            r -= w
+            if r <= 0:
+                hit = i
+                break
+        picked.append(remaining.pop(hit))
+    return picked
 
 
 def resolve_genus(name, by_name, limiter):
@@ -228,6 +263,8 @@ def main():
     ap.add_argument("--genera", default="", help="comma-separated genus names")
     ap.add_argument("--genera-file", default="", help="file with one genus per line")
     ap.add_argument("--random-genera", type=int, default=0, help="pick N random genera")
+    ap.add_argument("--no-balance", action="store_true",
+                    help="disable class-aware balancing when picking random genera")
     ap.add_argument("--per-genus", type=int, default=2, help="species per genus")
     ap.add_argument("--min-obs", type=int, default=30, help="minimum observations")
     ap.add_argument("--count", type=int, default=2, help="images per species")
@@ -272,7 +309,11 @@ def main():
     out_dir = _abs("assets/images")
     os.makedirs(out_dir, exist_ok=True)
 
-    by_name, every_genera = load_taxonomy_genera()
+    by_name, every_genera, class_of = load_taxonomy_genera()
+    class_counts = {}
+    for sp in pool:
+        cls = class_of.get(str(sp.get("genus") or ""), "未知纲")
+        class_counts[cls] = class_counts.get(cls, 0) + 1
 
     names = []
     if args.genera:
@@ -281,9 +322,14 @@ def main():
         with open(_abs(args.genera_file), encoding="utf-8") as fh:
             names += [line.strip() for line in fh if line.strip()]
     if args.random_genera:
-        candidates = [name for _, name, obs in every_genera if obs >= args.min_obs]
-        random.shuffle(candidates)
-        names += candidates[: args.random_genera]
+        candidates = [x for x in every_genera if x[2] >= args.min_obs]
+        if args.no_balance:
+            random.shuffle(candidates)
+            names += [name for _, name, _ in candidates[: args.random_genera]]
+        else:
+            picked = balanced_genera(candidates, class_of, class_counts, args.random_genera)
+            names += [name for _, name, _ in picked]
+            log("balanced random genera by current class bank size")
 
     # de-duplicate genus names while keeping order
     seen_names = set()

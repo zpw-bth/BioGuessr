@@ -96,7 +96,8 @@ python tools/download_plus.py --genera "Lutra" --dry-run
 |---|---|---|
 | `--genera` | – | 逗号分隔的属名 |
 | `--genera-file` | – | 每行一个属名的文件 |
-| `--random-genera` | 0 | 随机选 N 个属 |
+| `--random-genera` | 0 | 随机选 N 个属；默认按现有纲的题库规模反比加权，避免昆虫/木兰纲等过大的类继续膨胀 |
+| `--no-balance` | – | 关闭上面的分类均衡，恢复纯随机 |
 | `--per-genus` | 2 | 每个属取几个种 |
 | `--min-obs` | 30 | 物种最低观测数 |
 | `--count` | 2 | 每个物种下载几张图 |
