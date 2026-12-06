@@ -8,7 +8,7 @@
         "id": "1",
         "name": "动物界",
         "rank": "界",
-        "obs": 207243609
+        "obs": 207253788
       },
       {
         "id": "2",
@@ -20,7 +20,7 @@
         "id": "40151",
         "name": "哺乳纲",
         "rank": "纲",
-        "obs": 9029572
+        "obs": 9030333
       },
       {
         "id": "152870",
@@ -57,19 +57,19 @@
         "id": "1",
         "name": "动物界",
         "rank": "界",
-        "obs": 207243609
+        "obs": 207253788
       },
       {
         "id": "2",
         "name": "脊索动物门",
         "rank": "门",
-        "obs": 80947000
+        "obs": 80952496
       },
       {
         "id": "40151",
         "name": "哺乳纲",
         "rank": "纲",
-        "obs": 9029572
+        "obs": 9030333
       },
       {
         "id": "43327",
@@ -106,19 +106,19 @@
         "id": "1",
         "name": "动物界",
         "rank": "界",
-        "obs": 207243609
+        "obs": 207253788
       },
       {
         "id": "2",
         "name": "脊索动物门",
         "rank": "门",
-        "obs": 80947000
+        "obs": 80952496
       },
       {
         "id": "40151",
         "name": "哺乳纲",
         "rank": "纲",
-        "obs": 9029572
+        "obs": 9030333
       },
       {
         "id": "152870",
@@ -155,13 +155,13 @@
         "id": "1",
         "name": "动物界",
         "rank": "界",
-        "obs": 207243609
+        "obs": 207253788
       },
       {
         "id": "2",
         "name": "脊索动物门",
         "rank": "门",
-        "obs": 80947000
+        "obs": 80952496
       },
       {
         "id": "3",
@@ -191,8 +191,8 @@
     "image": {
       "file": "assets/images/ew_cyanopsitta_spixii__pool1.jpg",
       "license": "cc-by-sa",
-      "credit": "Etna 1984",
-      "source": "iNaturalist"
+      "credit": "Evan Centanni",
+      "source": "Wikimedia"
     }
   },
   {
@@ -204,13 +204,13 @@
         "id": "1",
         "name": "动物界",
         "rank": "界",
-        "obs": 207243609
+        "obs": 207253788
       },
       {
         "id": "2",
         "name": "脊索动物门",
         "rank": "门",
-        "obs": 80947000
+        "obs": 80952496
       },
       {
         "id": "3",
@@ -240,8 +240,8 @@
     "image": {
       "file": "assets/images/ew_corvus_hawaiiensis__pool1.jpg",
       "license": "pd",
-      "credit": "U.S. Fish and Wildlife Service, no known copyright restrictions (public domain)",
-      "source": "iNaturalist"
+      "credit": "U.S. Fish and Wildlife Service",
+      "source": "Wikimedia"
     }
   },
   {
@@ -253,19 +253,19 @@
         "id": "1",
         "name": "动物界",
         "rank": "界",
-        "obs": 207243609
+        "obs": 207253788
       },
       {
         "id": "2",
         "name": "脊索动物门",
         "rank": "门",
-        "obs": 80947000
+        "obs": 80952496
       },
       {
         "id": "40151",
         "name": "哺乳纲",
         "rank": "纲",
-        "obs": 9029921
+        "obs": 9030333
       },
       {
         "id": "41573",
@@ -302,13 +302,13 @@
         "id": "1",
         "name": "动物界",
         "rank": "界",
-        "obs": 207243609
+        "obs": 207253788
       },
       {
         "id": "2",
         "name": "脊索动物门",
         "rank": "门",
-        "obs": 80947000
+        "obs": 80952496
       },
       {
         "id": "3",
@@ -351,13 +351,13 @@
         "id": "1",
         "name": "动物界",
         "rank": "界",
-        "obs": 207243609
+        "obs": 207253788
       },
       {
         "id": "2",
         "name": "脊索动物门",
         "rank": "门",
-        "obs": 80947000
+        "obs": 80952496
       },
       {
         "id": "3",
@@ -375,7 +375,7 @@
         "id": "2715",
         "name": "鸠鸽科",
         "rank": "科",
-        "obs": 2051565
+        "obs": 2051664
       },
       {
         "id": "3438",
@@ -400,13 +400,13 @@
         "id": "1",
         "name": "动物界",
         "rank": "界",
-        "obs": 207243609
+        "obs": 207253788
       },
       {
         "id": "2",
         "name": "脊索动物门",
         "rank": "门",
-        "obs": 80947000
+        "obs": 80952496
       },
       {
         "id": "3",
@@ -435,8 +435,8 @@
     ],
     "image": {
       "file": "assets/images/ew_hypotaenidia_owstoni__pool1.jpg",
-      "license": "pd",
-      "credit": "USFWS",
+      "license": "cc-by-sa",
+      "credit": "Greg Hume",
       "source": "Wikimedia"
     }
   },
@@ -449,25 +449,25 @@
         "id": "47126",
         "name": "植物界",
         "rank": "界",
-        "obs": 164666202
+        "obs": 164670665
       },
       {
         "id": "211194",
         "name": "维管植物门",
         "rank": "门",
-        "obs": 159718106
+        "obs": 159722363
       },
       {
         "id": "136336",
         "name": "苏铁纲",
         "rank": "纲",
-        "obs": 86002
+        "obs": 86005
       },
       {
         "id": "64620",
         "name": "苏铁目",
         "rank": "目",
-        "obs": 84735
+        "obs": 84738
       },
       {
         "id": "64623",
@@ -484,9 +484,9 @@
     ],
     "image": {
       "file": "assets/images/ew_encephalartos_woodii__pool1.jpg",
-      "license": "cc0",
-      "credit": "no rights reserved",
-      "source": "iNaturalist"
+      "license": "cc-by",
+      "credit": "Shuvaev",
+      "source": "Wikimedia"
     }
   }
 ]

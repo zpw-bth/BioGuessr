@@ -94820,7 +94820,7 @@ window.BIOGUESSR_DATA = {
       "sci": "Cyanopsitta spixii",
       "genus": "19342",
       "img": "assets/images/ew_cyanopsitta_spixii__pool1.jpg",
-      "credit": "Etna 1984",
+      "credit": "Evan Centanni",
       "imgs": [
         "assets/images/ew_cyanopsitta_spixii__pool1.jpg"
       ]
@@ -94831,7 +94831,7 @@ window.BIOGUESSR_DATA = {
       "sci": "Corvus hawaiiensis",
       "genus": "7998",
       "img": "assets/images/ew_corvus_hawaiiensis__pool1.jpg",
-      "credit": "U.S. Fish and Wildlife Service, no known copyright restrictions (public domain)",
+      "credit": "U.S. Fish and Wildlife Service",
       "imgs": [
         "assets/images/ew_corvus_hawaiiensis__pool1.jpg"
       ]
@@ -94875,7 +94875,7 @@ window.BIOGUESSR_DATA = {
       "sci": "Hypotaenidia owstoni",
       "genus": "386",
       "img": "assets/images/ew_hypotaenidia_owstoni__pool1.jpg",
-      "credit": "USFWS",
+      "credit": "Greg Hume",
       "imgs": [
         "assets/images/ew_hypotaenidia_owstoni__pool1.jpg"
       ]
@@ -94886,7 +94886,7 @@ window.BIOGUESSR_DATA = {
       "sci": "Encephalartos woodii",
       "genus": "129815",
       "img": "assets/images/ew_encephalartos_woodii__pool1.jpg",
-      "credit": "no rights reserved",
+      "credit": "Shuvaev",
       "imgs": [
         "assets/images/ew_encephalartos_woodii__pool1.jpg"
       ]

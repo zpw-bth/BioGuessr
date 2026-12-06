@@ -836,13 +836,13 @@ window.CODEX_DATA = {
           "name": "斯皮克斯金刚鹦鹉",
           "sci": "Cyanopsitta spixii",
           "img": "assets/images/ew_cyanopsitta_spixii__pool1.jpg",
-          "credit": "Etna 1984"
+          "credit": "Evan Centanni"
         },
         {
           "name": "夏威夷乌鸦",
           "sci": "Corvus hawaiiensis",
           "img": "assets/images/ew_corvus_hawaiiensis__pool1.jpg",
-          "credit": "U.S. Fish and Wildlife Service, no known copyright restrictions (public domain)"
+          "credit": "U.S. Fish and Wildlife Service"
         },
         {
           "name": "黑足雪貂",
@@ -866,13 +866,13 @@ window.CODEX_DATA = {
           "name": "关岛秧鸡",
           "sci": "Hypotaenidia owstoni",
           "img": "assets/images/ew_hypotaenidia_owstoni__pool1.jpg",
-          "credit": "USFWS"
+          "credit": "Greg Hume"
         },
         {
           "name": "伍德苏铁",
           "sci": "Encephalartos woodii",
           "img": "assets/images/ew_encephalartos_woodii__pool1.jpg",
-          "credit": "no rights reserved"
+          "credit": "Shuvaev"
         }
       ]
     }

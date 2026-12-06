@@ -12980,9 +12980,9 @@
         {
           "file": "ew_cyanopsitta_spixii__pool1.jpg",
           "license": "cc-by-sa",
-          "attribution": "Etna 1984",
+          "attribution": "Evan Centanni",
           "url": "",
-          "source": "iNaturalist",
+          "source": "Wikimedia",
           "size": "large"
         }
       ]
@@ -12994,9 +12994,9 @@
         {
           "file": "ew_corvus_hawaiiensis__pool1.jpg",
           "license": "pd",
-          "attribution": "U.S. Fish and Wildlife Service, no known copyright restrictions (public domain)",
+          "attribution": "U.S. Fish and Wildlife Service",
           "url": "",
-          "source": "iNaturalist",
+          "source": "Wikimedia",
           "size": "large"
         }
       ]
@@ -13049,8 +13049,8 @@
       "images": [
         {
           "file": "ew_hypotaenidia_owstoni__pool1.jpg",
-          "license": "pd",
-          "attribution": "USFWS",
+          "license": "cc-by-sa",
+          "attribution": "Greg Hume",
           "url": "",
           "source": "Wikimedia",
           "size": "large"
@@ -13063,10 +13063,10 @@
       "images": [
         {
           "file": "ew_encephalartos_woodii__pool1.jpg",
-          "license": "cc0",
-          "attribution": "no rights reserved",
+          "license": "cc-by",
+          "attribution": "Shuvaev",
           "url": "",
-          "source": "iNaturalist",
+          "source": "Wikimedia",
           "size": "large"
         }
       ]

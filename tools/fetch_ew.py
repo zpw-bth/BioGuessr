@@ -32,8 +32,17 @@ COMMONS = {
         "https://upload.wikimedia.org/wikipedia/commons/5/59/20150429_Schoeningen_PrzewalskiPferd_DSC05760_PtrQs.jpg",
         "CC BY-SA 4.0", "PtrQs"),
     "Hypotaenidia owstoni": (
-        "https://upload.wikimedia.org/wikipedia/commons/a/a1/Gallirallus_owstoni_DOI.jpg",
-        "Public domain", "USFWS"),
+        "https://upload.wikimedia.org/wikipedia/commons/5/5e/GuamRail02.jpg",
+        "CC BY-SA 3.0", "Greg Hume"),
+    "Encephalartos woodii": (
+        "https://upload.wikimedia.org/wikipedia/commons/2/2f/Encephalartos_woodii%2C_Longwood_Gardens_2023_01.jpg",
+        "CC BY 4.0", "Shuvaev"),
+    "Cyanopsitta spixii": (
+        "https://upload.wikimedia.org/wikipedia/commons/0/06/Spix%27s_Macaw_%28Cyanopsitta_spixii%29_at_Jurong_Bird_Park_in_Singapore.jpg",
+        "CC BY-SA 4.0", "Evan Centanni"),
+    "Corvus hawaiiensis": (
+        "https://upload.wikimedia.org/wikipedia/commons/7/7a/Corvus_hawaiiensis.JPG",
+        "Public domain", "U.S. Fish and Wildlife Service"),
 }
 
 
@@ -67,7 +76,7 @@ def chain_of(t):
 
 
 def save(url, sci):
-    url = url.split("?")[0]
+    url = url.split("?")[0].replace("/square.", "/large.")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     raw = urllib.request.urlopen(req, timeout=120).read()
     im = Image.open(io.BytesIO(raw)).convert("RGB")
@@ -101,7 +110,8 @@ def main():
         if sci in COMMONS:
             url, lic, credit = COMMONS[sci]
             img, size = save(url, sci)
-            lic_key = "pd" if "public" in lic.lower() else "cc-by-sa"
+            low = lic.lower()
+            lic_key = "pd" if "public" in low else ("cc-by-sa" if "by-sa" in low else "cc-by")
         else:
             url, lic, attr = pick_photo(t)
             if not url:
