@@ -88009,6 +88009,18 @@ window.BIOGUESSR_DATA = {
       "rank": "属",
       "parent": "46307",
       "obs": 15
+    },
+    "42229": {
+      "name": "麋鹿属",
+      "rank": "属",
+      "parent": "42158",
+      "obs": 507
+    },
+    "19342": {
+      "name": "小蓝金刚鹦鹉属",
+      "rank": "属",
+      "parent": "18875",
+      "obs": 11
     }
   },
   "species": [
@@ -94767,6 +94779,116 @@ window.BIOGUESSR_DATA = {
       "credit": "Zac Peterson",
       "imgs": [
         "assets/images/ex_incilius_periglenes__pool1.jpg"
+      ]
+    },
+    {
+      "id": "elaphurus_davidianus",
+      "name": "麋鹿",
+      "sci": "Elaphurus davidianus",
+      "genus": "42229",
+      "img": "assets/images/ew_elaphurus_davidianus__pool1.jpg",
+      "credit": "Frank Sengpiel",
+      "imgs": [
+        "assets/images/ew_elaphurus_davidianus__pool1.jpg"
+      ]
+    },
+    {
+      "id": "equus_przewalskii",
+      "name": "普氏野马",
+      "sci": "Equus przewalskii",
+      "genus": "43329",
+      "img": "assets/images/ew_equus_przewalskii__pool1.jpg",
+      "credit": "PtrQs",
+      "imgs": [
+        "assets/images/ew_equus_przewalskii__pool1.jpg"
+      ]
+    },
+    {
+      "id": "oryx_dammah",
+      "name": "弯角剑羚",
+      "sci": "Oryx dammah",
+      "genus": "42307",
+      "img": "assets/images/ew_oryx_dammah__pool1.jpg",
+      "credit": "Vsevolod Rudyi",
+      "imgs": [
+        "assets/images/ew_oryx_dammah__pool1.jpg"
+      ]
+    },
+    {
+      "id": "cyanopsitta_spixii",
+      "name": "斯皮克斯金刚鹦鹉",
+      "sci": "Cyanopsitta spixii",
+      "genus": "19342",
+      "img": "assets/images/ew_cyanopsitta_spixii__pool1.jpg",
+      "credit": "Etna 1984",
+      "imgs": [
+        "assets/images/ew_cyanopsitta_spixii__pool1.jpg"
+      ]
+    },
+    {
+      "id": "corvus_hawaiiensis",
+      "name": "夏威夷乌鸦",
+      "sci": "Corvus hawaiiensis",
+      "genus": "7998",
+      "img": "assets/images/ew_corvus_hawaiiensis__pool1.jpg",
+      "credit": "U.S. Fish and Wildlife Service, no known copyright restrictions (public domain)",
+      "imgs": [
+        "assets/images/ew_corvus_hawaiiensis__pool1.jpg"
+      ]
+    },
+    {
+      "id": "mustela_nigripes",
+      "name": "黑足雪貂",
+      "sci": "Mustela nigripes",
+      "genus": "41801",
+      "img": "assets/images/ew_mustela_nigripes__pool1.jpg",
+      "credit": "USFWS Mountain-Prairie",
+      "imgs": [
+        "assets/images/ew_mustela_nigripes__pool1.jpg"
+      ]
+    },
+    {
+      "id": "todiramphus_cinnamominus",
+      "name": "关岛翠鸟",
+      "sci": "Todiramphus cinnamominus",
+      "genus": "2441",
+      "img": "assets/images/ew_todiramphus_cinnamominus__pool1.jpg",
+      "credit": "CK2AZ",
+      "imgs": [
+        "assets/images/ew_todiramphus_cinnamominus__pool1.jpg"
+      ]
+    },
+    {
+      "id": "zenaida_graysoni",
+      "name": "索哥罗鸠",
+      "sci": "Zenaida graysoni",
+      "genus": "3438",
+      "img": "assets/images/ew_zenaida_graysoni__pool1.jpg",
+      "credit": "Nico Hernandez",
+      "imgs": [
+        "assets/images/ew_zenaida_graysoni__pool1.jpg"
+      ]
+    },
+    {
+      "id": "hypotaenidia_owstoni",
+      "name": "关岛秧鸡",
+      "sci": "Hypotaenidia owstoni",
+      "genus": "386",
+      "img": "assets/images/ew_hypotaenidia_owstoni__pool1.jpg",
+      "credit": "USFWS",
+      "imgs": [
+        "assets/images/ew_hypotaenidia_owstoni__pool1.jpg"
+      ]
+    },
+    {
+      "id": "encephalartos_woodii",
+      "name": "伍德苏铁",
+      "sci": "Encephalartos woodii",
+      "genus": "129815",
+      "img": "assets/images/ew_encephalartos_woodii__pool1.jpg",
+      "credit": "no rights reserved",
+      "imgs": [
+        "assets/images/ew_encephalartos_woodii__pool1.jpg"
       ]
     }
   ]

@@ -12930,6 +12930,146 @@
           "size": "large"
         }
       ]
+    },
+    "elaphurus_davidianus": {
+      "name": "麋鹿",
+      "sci": "Elaphurus davidianus",
+      "images": [
+        {
+          "file": "ew_elaphurus_davidianus__pool1.jpg",
+          "license": "cc-by",
+          "attribution": "Frank Sengpiel",
+          "url": "",
+          "source": "iNaturalist",
+          "size": "large"
+        }
+      ]
+    },
+    "equus_przewalskii": {
+      "name": "普氏野马",
+      "sci": "Equus przewalskii",
+      "images": [
+        {
+          "file": "ew_equus_przewalskii__pool1.jpg",
+          "license": "cc-by-sa",
+          "attribution": "PtrQs",
+          "url": "",
+          "source": "Wikimedia",
+          "size": "large"
+        }
+      ]
+    },
+    "oryx_dammah": {
+      "name": "弯角剑羚",
+      "sci": "Oryx dammah",
+      "images": [
+        {
+          "file": "ew_oryx_dammah__pool1.jpg",
+          "license": "cc-by",
+          "attribution": "Vsevolod Rudyi",
+          "url": "",
+          "source": "iNaturalist",
+          "size": "large"
+        }
+      ]
+    },
+    "cyanopsitta_spixii": {
+      "name": "斯皮克斯金刚鹦鹉",
+      "sci": "Cyanopsitta spixii",
+      "images": [
+        {
+          "file": "ew_cyanopsitta_spixii__pool1.jpg",
+          "license": "cc-by-sa",
+          "attribution": "Etna 1984",
+          "url": "",
+          "source": "iNaturalist",
+          "size": "large"
+        }
+      ]
+    },
+    "corvus_hawaiiensis": {
+      "name": "夏威夷乌鸦",
+      "sci": "Corvus hawaiiensis",
+      "images": [
+        {
+          "file": "ew_corvus_hawaiiensis__pool1.jpg",
+          "license": "pd",
+          "attribution": "U.S. Fish and Wildlife Service, no known copyright restrictions (public domain)",
+          "url": "",
+          "source": "iNaturalist",
+          "size": "large"
+        }
+      ]
+    },
+    "mustela_nigripes": {
+      "name": "黑足雪貂",
+      "sci": "Mustela nigripes",
+      "images": [
+        {
+          "file": "ew_mustela_nigripes__pool1.jpg",
+          "license": "cc-by",
+          "attribution": "USFWS Mountain-Prairie",
+          "url": "",
+          "source": "iNaturalist",
+          "size": "large"
+        }
+      ]
+    },
+    "todiramphus_cinnamominus": {
+      "name": "关岛翠鸟",
+      "sci": "Todiramphus cinnamominus",
+      "images": [
+        {
+          "file": "ew_todiramphus_cinnamominus__pool1.jpg",
+          "license": "cc-by",
+          "attribution": "CK2AZ",
+          "url": "",
+          "source": "iNaturalist",
+          "size": "large"
+        }
+      ]
+    },
+    "zenaida_graysoni": {
+      "name": "索哥罗鸠",
+      "sci": "Zenaida graysoni",
+      "images": [
+        {
+          "file": "ew_zenaida_graysoni__pool1.jpg",
+          "license": "cc-by",
+          "attribution": "Nico Hernandez",
+          "url": "",
+          "source": "iNaturalist",
+          "size": "large"
+        }
+      ]
+    },
+    "hypotaenidia_owstoni": {
+      "name": "关岛秧鸡",
+      "sci": "Hypotaenidia owstoni",
+      "images": [
+        {
+          "file": "ew_hypotaenidia_owstoni__pool1.jpg",
+          "license": "pd",
+          "attribution": "USFWS",
+          "url": "",
+          "source": "Wikimedia",
+          "size": "large"
+        }
+      ]
+    },
+    "encephalartos_woodii": {
+      "name": "伍德苏铁",
+      "sci": "Encephalartos woodii",
+      "images": [
+        {
+          "file": "ew_encephalartos_woodii__pool1.jpg",
+          "license": "cc0",
+          "attribution": "no rights reserved",
+          "url": "",
+          "source": "iNaturalist",
+          "size": "large"
+        }
+      ]
     }
   }
 }

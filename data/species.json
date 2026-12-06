@@ -3436,5 +3436,65 @@
     "name": "金蟾蜍",
     "sci": "Incilius periglenes",
     "genus": "64787"
+  },
+  {
+    "id": "elaphurus_davidianus",
+    "name": "麋鹿",
+    "sci": "Elaphurus davidianus",
+    "genus": "42229"
+  },
+  {
+    "id": "equus_przewalskii",
+    "name": "普氏野马",
+    "sci": "Equus przewalskii",
+    "genus": "43329"
+  },
+  {
+    "id": "oryx_dammah",
+    "name": "弯角剑羚",
+    "sci": "Oryx dammah",
+    "genus": "42307"
+  },
+  {
+    "id": "cyanopsitta_spixii",
+    "name": "斯皮克斯金刚鹦鹉",
+    "sci": "Cyanopsitta spixii",
+    "genus": "19342"
+  },
+  {
+    "id": "corvus_hawaiiensis",
+    "name": "夏威夷乌鸦",
+    "sci": "Corvus hawaiiensis",
+    "genus": "7998"
+  },
+  {
+    "id": "mustela_nigripes",
+    "name": "黑足雪貂",
+    "sci": "Mustela nigripes",
+    "genus": "41801"
+  },
+  {
+    "id": "todiramphus_cinnamominus",
+    "name": "关岛翠鸟",
+    "sci": "Todiramphus cinnamominus",
+    "genus": "2441"
+  },
+  {
+    "id": "zenaida_graysoni",
+    "name": "索哥罗鸠",
+    "sci": "Zenaida graysoni",
+    "genus": "3438"
+  },
+  {
+    "id": "hypotaenidia_owstoni",
+    "name": "关岛秧鸡",
+    "sci": "Hypotaenidia owstoni",
+    "genus": "386"
+  },
+  {
+    "id": "encephalartos_woodii",
+    "name": "伍德苏铁",
+    "sci": "Encephalartos woodii",
+    "genus": "129815"
   }
 ]

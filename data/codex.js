@@ -809,6 +809,72 @@ window.CODEX_DATA = {
           "credit": "Zac Peterson"
         }
       ]
+    },
+    {
+      "key": "ew",
+      "label": "IUCN-野外灭绝",
+      "slots": [
+        {
+          "name": "麋鹿",
+          "sci": "Elaphurus davidianus",
+          "img": "assets/images/ew_elaphurus_davidianus__pool1.jpg",
+          "credit": "Frank Sengpiel"
+        },
+        {
+          "name": "普氏野马",
+          "sci": "Equus przewalskii",
+          "img": "assets/images/ew_equus_przewalskii__pool1.jpg",
+          "credit": "PtrQs"
+        },
+        {
+          "name": "弯角剑羚",
+          "sci": "Oryx dammah",
+          "img": "assets/images/ew_oryx_dammah__pool1.jpg",
+          "credit": "Vsevolod Rudyi"
+        },
+        {
+          "name": "斯皮克斯金刚鹦鹉",
+          "sci": "Cyanopsitta spixii",
+          "img": "assets/images/ew_cyanopsitta_spixii__pool1.jpg",
+          "credit": "Etna 1984"
+        },
+        {
+          "name": "夏威夷乌鸦",
+          "sci": "Corvus hawaiiensis",
+          "img": "assets/images/ew_corvus_hawaiiensis__pool1.jpg",
+          "credit": "U.S. Fish and Wildlife Service, no known copyright restrictions (public domain)"
+        },
+        {
+          "name": "黑足雪貂",
+          "sci": "Mustela nigripes",
+          "img": "assets/images/ew_mustela_nigripes__pool1.jpg",
+          "credit": "USFWS Mountain-Prairie"
+        },
+        {
+          "name": "关岛翠鸟",
+          "sci": "Todiramphus cinnamominus",
+          "img": "assets/images/ew_todiramphus_cinnamominus__pool1.jpg",
+          "credit": "CK2AZ"
+        },
+        {
+          "name": "索哥罗鸠",
+          "sci": "Zenaida graysoni",
+          "img": "assets/images/ew_zenaida_graysoni__pool1.jpg",
+          "credit": "Nico Hernandez"
+        },
+        {
+          "name": "关岛秧鸡",
+          "sci": "Hypotaenidia owstoni",
+          "img": "assets/images/ew_hypotaenidia_owstoni__pool1.jpg",
+          "credit": "USFWS"
+        },
+        {
+          "name": "伍德苏铁",
+          "sci": "Encephalartos woodii",
+          "img": "assets/images/ew_encephalartos_woodii__pool1.jpg",
+          "credit": "no rights reserved"
+        }
+      ]
     }
   ]
 };

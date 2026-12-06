@@ -110,6 +110,11 @@
     border-color: #3a7d5c;
     box-shadow: 0 0 0 2px #3a7d5c, 0 0 22px rgba(58, 125, 92, .65), 0 0 44px rgba(58, 125, 92, .3);
   }
+  .card.tier4 {
+    border-color: #b3453f;
+    box-shadow: 0 0 0 2px rgba(179, 69, 63, .55), 0 0 18px rgba(179, 69, 63, .65), 0 0 40px rgba(179, 69, 63, .3);
+  }
+  .card.tier4 .name { background: #fff8f6; color: #7d2f2b; border-top-color: #d7aaa5; }
   .card.tier3 {
     border-color: transparent;
     box-shadow: 0 0 0 1px rgba(235, 241, 246, .65), 0 0 22px rgba(205, 216, 226, .55), 0 0 48px rgba(205, 216, 226, .25);
@@ -120,7 +125,7 @@
   .card.tier3::before {
     content: '';
     position: absolute;
-    inset: -7px;
+    inset: -6px;
     z-index: -1;
     background: #e8eef3;
     clip-path: polygon(2% 1%, 11% 2%, 22% 0%, 34% 2%, 46% 0%, 58% 1%, 70% 0%, 82% 2%, 94% 0%, 99% 2%, 100% 12%, 98% 24%, 100% 37%, 98% 50%, 100% 63%, 98% 76%, 100% 88%, 98% 98%, 87% 99%, 75% 97%, 63% 100%, 51% 98%, 39% 100%, 27% 98%, 15% 100%, 2% 99%, 1% 87%, 3% 75%, 0% 62%, 2% 49%, 0% 36%, 2% 23%, 0% 10%);
@@ -130,7 +135,7 @@
   .card.tier3 .name { border-radius: 0 0 10px 10px; color: #eef4f7; border-top-color: #4b565d; background: #20262a; }
   .card.tier3 .particles {
     position: absolute;
-    inset: -34px;
+    inset: -24px;
     z-index: 6;
     pointer-events: none;
     overflow: visible;
@@ -141,8 +146,8 @@
     top: var(--y);
     width: var(--s);
     height: var(--s);
-    background: #f1f7fc;
-    box-shadow: 0 0 9px rgba(235, 244, 252, .95), 0 0 18px rgba(210, 226, 240, .5);
+    background: #f8fbfd;
+    box-shadow: 0 0 0 1px rgba(34, 42, 48, .4), 0 0 8px rgba(235, 244, 252, .95), 0 0 16px rgba(210, 226, 240, .5);
     opacity: 0;
     animation: extinctParticleOut var(--d) linear infinite;
     animation-delay: var(--delay);
@@ -216,6 +221,7 @@
   .card.empty.tier1 { border-color: #3f6fb5; box-shadow: 0 0 18px rgba(63,111,181,.35); }
   .card.empty.tier2 { border-color: #3a7d5c; box-shadow: 0 0 16px rgba(58,125,92,.3); }
   .card.empty.tier3 { border-color: #c9d0d6; box-shadow: 0 0 16px rgba(205,216,226,.35); }
+  .card.empty.tier4 { border-color: #b3453f; box-shadow: 0 0 16px rgba(179,69,63,.35); }
 
   @media (max-width: 700px) {
     .app { padding: 16px 14px 28px; }
@@ -264,13 +270,14 @@
       var gridEl = document.getElementById('grid');
 
       function slotsOf(cat) {
-        var max = cat.key === 'extinct' ? 10 : SLOTS;
+        var max = (cat.key === 'extinct' || cat.key === 'ew') ? 10 : SLOTS;
         var arr = (cat.slots || []).slice(0, max);
         while (arr.length < max) arr.push(null);
         return arr;
       }
 
       function tierOf(cat) {
+        if (cat.key === 'ew') return 4;
         if (cat.key === 'extinct') return 3;
         return cat.key === 'animal1' || cat.key === 'plant1' ? 1 : 2;
       }
@@ -281,15 +288,15 @@
 
       function extinctParticles() {
         var seeds = [
-          [0, 12, -44, -16, 6, 4.4, .2], [12, 0, -26, -48, 4, 5.6, 1.1],
-          [31, 0, -8, -54, 7, 6.2, 2.0], [53, 0, 2, -54, 5, 4.8, .5],
-          [74, 0, 18, -52, 6, 5.9, 1.7], [92, 8, 42, -42, 4, 6.5, 2.8],
-          [100, 29, 50, -12, 7, 5.0, 1.3], [100, 55, 52, 8, 4, 5.8, 2.4],
-          [96, 86, 40, 36, 5, 4.6, .8], [80, 100, 18, 50, 7, 6.0, 2.9],
-          [58, 100, 4, 54, 4, 5.2, 1.6], [36, 100, -12, 52, 6, 4.9, .3],
-          [14, 96, -38, 40, 4, 5.7, 2.2], [0, 78, -48, 26, 7, 6.3, 1.0],
-          [0, 51, -50, 4, 5, 4.5, 2.6], [0, 27, -46, -20, 4, 5.4, .7],
-          [28, 5, -18, -46, 6, 5.1, 3.2], [68, 4, 14, -48, 4, 6.1, 2.3]
+          [0, 12, -36, -14, 5, 4.4, .2], [12, 0, -22, -38, 4, 5.6, 1.1],
+          [31, 0, -7, -42, 6, 6.2, 2.0], [53, 0, 2, -42, 4, 4.8, .5],
+          [74, 0, 15, -40, 5, 5.9, 1.7], [92, 8, 34, -34, 4, 6.5, 2.8],
+          [100, 29, 40, -10, 6, 5.0, 1.3], [100, 55, 42, 7, 4, 5.8, 2.4],
+          [96, 86, 32, 30, 5, 4.6, .8], [80, 100, 15, 40, 6, 6.0, 2.9],
+          [58, 100, 3, 44, 4, 5.2, 1.6], [36, 100, -10, 42, 5, 4.9, .3],
+          [14, 96, -30, 32, 4, 5.7, 2.2], [0, 78, -38, 21, 6, 6.3, 1.0],
+          [0, 51, -40, 3, 4, 4.5, 2.6], [0, 27, -36, -16, 4, 5.4, .7],
+          [28, 5, -14, -36, 5, 5.1, 3.2], [68, 4, 11, -38, 4, 6.1, 2.3]
         ];
         return '<span class="particles">' + seeds.map(function (s) {
           return '<i style="--x:' + s[0] + '%;--y:' + s[1] + '%;--tx:' + s[2] +

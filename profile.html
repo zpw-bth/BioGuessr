@@ -352,6 +352,7 @@
   .slot.tier1 { border-color: #3f6fb5; box-shadow: 0 0 12px rgba(63, 111, 181, .55); }
   .slot.tier2 { border-color: #3a7d5c; box-shadow: 0 0 10px rgba(58, 125, 92, .45); }
   .slot.tier3 { border-color: #c9d0d6; box-shadow: 0 0 12px rgba(205,216,226,.65); }
+  .slot.tier4 { border-color: #b3453f; box-shadow: 0 0 12px rgba(179,69,63,.65); }
 
   .equip-bonus {
     margin: 12px 0 0;
@@ -432,6 +433,7 @@
   .pick-card.tier1 { border-color: #3f6fb5; }
   .pick-card.tier2 { border-color: #3a7d5c; }
   .pick-card.tier3 { border-color: #c9d0d6; box-shadow: 0 0 10px rgba(205,216,226,.65); }
+  .pick-card.tier4 { border-color: #b3453f; box-shadow: 0 0 10px rgba(179,69,63,.65); }
 
   .warehouse-empty {
     display: flex;
@@ -795,6 +797,11 @@
     overflow: visible;
     isolation: isolate;
   }
+  .codex-card.tier4 {
+    border-color: #b3453f;
+    box-shadow: 0 0 0 1.5px rgba(179,69,63,.5), 0 0 14px rgba(179,69,63,.65);
+  }
+  .codex-card.tier4 .codex-name { color: #7d2f2b; background: #fff8f6; }
   .codex-card.tier3::before {
     content: '';
     position: absolute;
@@ -1158,7 +1165,7 @@
         var map = {};
         var cats = (window.CODEX_DATA && window.CODEX_DATA.categories) || [];
         cats.forEach(function (cat) {
-          var tier = cat.key === 'extinct' ? 3 :
+          var tier = cat.key === 'ew' ? 4 : cat.key === 'extinct' ? 3 :
             (cat.key === 'animal1' || cat.key === 'plant1' ? 1 : 2);
           (cat.slots || []).forEach(function (slot) {
             if (!slot || !slot.name || !slot.img) return;
@@ -1312,6 +1319,7 @@
       }
 
       function codexTier(cat) {
+        if (cat.key === 'ew') return 4;
         if (cat.key === 'extinct') return 3;
         return cat.key === 'animal1' || cat.key === 'plant1' ? 1 : 2;
       }
@@ -1367,7 +1375,7 @@
         if (codexCat >= CODEX_CATS.length) codexCat = 0;
         var cat = CODEX_CATS[codexCat];
         var tier = codexTier(cat);
-        var count = cat.key === 'extinct' ? 10 : 40;
+        var count = (cat.key === 'extinct' || cat.key === 'ew') ? 10 : 40;
         var slots = (cat.slots || []).slice(0, count);
         while (slots.length < count) slots.push(null);
 
@@ -2013,7 +2021,7 @@
           owned.sort(function (a, b) {
             var ca = CARD_MAP[a];
             var cb = CARD_MAP[b];
-            function rarity(t) { return t === 3 ? 3 : (t === 1 ? 2 : 1); }
+            function rarity(t) { return t === 3 ? 4 : (t === 4 ? 3 : (t === 1 ? 2 : 1)); }
             var ra = rarity(ca.tier);
             var rb = rarity(cb.tier);
             if (pickerSort === 'rarity' && ra !== rb) return rb - ra;
