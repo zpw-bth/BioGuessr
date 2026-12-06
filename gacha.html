@@ -62,6 +62,13 @@
     background: linear-gradient(transparent, rgba(0,0,0,.7));
     color: #fff; font-weight: 800; text-align: center; font-size: 16px;
   }
+  .draw-slot .draw-progress {
+    position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%);
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(22,22,15,.72); color: #fff;
+    font-size: 11px; font-weight: 800; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
   .draw-slot.tier1 {
     border-color: #3f6fb5;
     box-shadow: 0 0 0 4px #3f6fb5, 0 0 48px rgba(63, 111, 181, .95), 0 0 96px rgba(63, 111, 181, .55);
@@ -100,6 +107,17 @@
     text-overflow: ellipsis;
     border-top: 1px solid #e2ded1;
   }
+  .result-card .rc-progress {
+    display: block;
+    padding: 0 3px 4px;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .result-card.tier3 .rc-progress { color: #d8e2ea; }
   .result-card .rc-badge {
     position: absolute;
     top: 4px;
@@ -560,7 +578,19 @@
         resultsEl.hidden = true;
         slotEl.hidden = false;
         slotEl.className = 'draw-slot tier' + r.sp.tier;
-        slotEl.innerHTML = '<img src="' + r.sp.img + '" alt="">' +
+        var media = '<img src="' + r.sp.img + '" alt="">';
+        var drawProgress = '';
+        if (!r.full) {
+          if (r.n < NEED) {
+            drawProgress = r.n + ' / ' + NEED;
+          } else {
+            var lv = window.BioCollection ? window.BioCollection.level(r.sp.key) : 0;
+            var ov = window.BioCollection ? window.BioCollection.overflow(r.sp.key) : 0;
+            drawProgress = 'Lv.' + lv + ' · ' + ov + '/10';
+          }
+        }
+        slotEl.innerHTML = media +
+                           (drawProgress ? '<span class="draw-progress">' + drawProgress + '</span>' : '') +
                            '<div class="draw-name">' + r.sp.name + '</div>';
         if (r.full) {
           statusEl.textContent = '整卡获得！';
@@ -595,6 +625,16 @@
         slotEl.hidden = true;
         resultsEl.hidden = false;
         resultsEl.innerHTML = list.map(function (r) {
+          var progress;
+          if (r.full) {
+            progress = '整卡';
+          } else if (r.n < NEED) {
+            progress = r.n + ' / ' + NEED;
+          } else {
+            var lv = window.BioCollection ? window.BioCollection.level(r.sp.key) : 0;
+            var ov = window.BioCollection ? window.BioCollection.overflow(r.sp.key) : 0;
+            progress = 'Lv.' + lv + ' · ' + ov + '/10';
+          }
           return '<div class="result-card tier' + r.sp.tier + (r.full ? ' full' : '') + '">' +
                    '<img src="' + r.sp.img + '" alt="">' +
                    '<span class="rc-badge' + (r.full ? ' full' : '') + '">' +
@@ -602,6 +642,7 @@
                    '</span>' +
                    (Number(r.sp.tier) === 3 ? resultParticles() : '') +
                    '<div class="rc-name">' + r.sp.name + '</div>' +
+                   '<span class="rc-progress">' + progress + '</span>' +
                  '</div>';
         }).join('');
         var fulls = list.filter(function (r) { return r.full; }).length;
