@@ -18,7 +18,8 @@ $htmlFiles = @(
   "guess.html",
   "duo.html",
   "gacha.html",
-  "codex.html"
+  "codex.html",
+  "tower.html"
 )
 
 # Runtime data only. species.json / manifests / build tools stay in the repo.

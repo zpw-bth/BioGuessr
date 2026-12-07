@@ -21,6 +21,7 @@ guess.html          单人 / 每日挑战 / 通用答题页
 duo.html            双人同屏（血量、结算树、大图）
 online.html         在线匹配（大厅 + 对局）
 party.html          派对（邀请好友对战的大厅）
+tower.html          无限挑战（爬塔、护盾、技能与层数奖励）
 gacha.html          抽卡（生态币、整卡金光）
 codex.html          图鉴（等级、边框、解锁进度）
 profile.html        个人中心（积分、生态币、签到、装备）
@@ -96,7 +97,7 @@ python tools/download_plus.py --genera "Lutra" --dry-run
 |---|---|---|
 | `--genera` | – | 逗号分隔的属名 |
 | `--genera-file` | – | 每行一个属名的文件 |
-| `--random-genera` | 0 | 随机选 N 个属；默认按现有纲的题库规模反比加权，避免昆虫/木兰纲等过大的类继续膨胀 |
+| `--random-genera` | 0 | 随机选 N 个属；默认按现有纲的题库规模做温和反比加权，抑制昆虫/木兰纲等过大类继续膨胀，但不会强行拉平 |
 | `--no-balance` | – | 关闭上面的分类均衡，恢复纯随机 |
 | `--per-genus` | 2 | 每个属取几个种 |
 | `--min-obs` | 30 | 物种最低观测数 |

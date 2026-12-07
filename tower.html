@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioGuessr · 无限挑战</title>
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="assets/css/protected.css">
+<link rel="stylesheet" href="assets/css/extinct-encounter.css">
+<style>
+  :root {
+    --bg: #f4f2ec; --paper: #fff; --ink: #16160f; --muted: #6f6d63;
+    --line: #16160f; --green: #3a7d5c; --red: #8f3733; --gold: #c99a1f;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB",
+                 "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 1320px; margin: 0 auto; padding: 18px 24px 36px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+  .back {
+    border: 2.5px solid var(--line); background: var(--paper); color: var(--ink);
+    border-radius: 999px; padding: 7px 15px; text-decoration: none; font-weight: 700; font-size: 13px;
+  }
+  .topstats { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+  .stat { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .5px; }
+  .stat strong { font-size: 19px; color: var(--ink); margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .stat.hot strong { color: var(--red); }
+
+  .layout { display: grid; grid-template-columns: 310px minmax(0, 1fr) 112px; gap: 16px; align-items: start; }
+  .panel { background: var(--paper); border: 2.5px solid var(--line); border-radius: var(--radius); }
+  .left { display: flex; flex-direction: column; overflow: hidden; }
+  .hpbox { padding: 12px 13px 10px; border-bottom: 2px solid var(--line); }
+  .hp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .hp-head b { font-size: 13px; }
+  .hp-head span { font-size: 10px; color: var(--muted); }
+  .hp-track { position: relative; height: 24px; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; background: #e9e5d9; }
+  .hp-fill { position: absolute; left: 0; top: 0; height: 100%; width: 100%; background: #4b8b57; transition: width .28s ease, background-color .28s ease; }
+  .shield-fill { position: absolute; top: 0; height: 100%; width: 0; background: linear-gradient(#eef2f5, #aeb9c2); transition: width .28s ease, left .28s ease; }
+  .hp-text { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 900; text-shadow: 0 1px 2px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
+
+  .selector { display: flex; flex-direction: column; min-height: 520px; }
+  .crumb { padding: 9px 11px; border-bottom: 1.5px solid #e2ded2; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 3px; }
+  .crumb button { border: 0; background: none; padding: 0; color: inherit; font-family: inherit; font-size: 11.5px; cursor: pointer; }
+  .crumb button.current { color: var(--ink); font-weight: 800; }
+  .search-wrap { padding: 7px 9px 0; }
+  .search { width: 100%; padding: 8px 9px; border: 2px solid var(--line); border-radius: 8px; font-family: inherit; font-size: 12px; }
+  .opts { list-style: none; margin: 0; padding: 7px; overflow-y: auto; max-height: 360px; flex: 1; }
+  .opt { width: 100%; display: flex; justify-content: space-between; gap: 8px; border: 1.5px solid transparent; border-radius: 7px; background: #faf8f2; padding: 7px 8px; margin-bottom: 3px; font-family: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+  .opt:hover { border-color: #d8d3c5; background: #f4f0e5; }
+  .opt small { color: var(--muted); font-size: 10px; flex: none; }
+  .opt.empty { color: var(--muted); cursor: default; background: none; }
+  .sel-species { padding: 0 9px 8px; }
+  .sel-species input { width: 100%; padding: 7px 8px; border: 1.5px solid #d8d4c7; border-radius: 7px; font-family: inherit; font-size: 12px; }
+  .sel-foot { display: flex; gap: 7px; padding: 9px; border-top: 1.5px solid #e2ded2; }
+  .btn { border: 2px solid var(--line); background: var(--ink); color: #f4f2ec; border-radius: 8px; padding: 8px 12px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .btn.ghost { background: var(--paper); color: var(--ink); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .sel-foot .btn { flex: 1; }
+
+  .center { min-width: 0; }
+  .stage { position: relative; border: 2.5px solid var(--line); border-radius: var(--radius); background: #e9e5da; overflow: hidden; min-height: 420px; display: grid; place-items: center; }
+  .stage img { width: 100%; height: 100%; max-height: 560px; object-fit: contain; display: block; }
+  .stage .fallback { font-size: 100px; }
+  .credit { position: absolute; right: 7px; bottom: 6px; background: rgba(0,0,0,.55); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 9px; }
+  .floor-tag { position: absolute; top: 8px; left: 8px; background: rgba(22,22,15,.76); color: #fff; border-radius: 999px; padding: 3px 9px; font-size: 10px; font-weight: 800; }
+  .hint-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; min-height: 30px; }
+  .hint-bar .btn { padding: 5px 9px; font-size: 10.5px; }
+  .hint-text { flex: 1; color: var(--red); font-size: 12px; font-weight: 700; min-height: 18px; }
+
+  .right { position: sticky; top: 16px; }
+  .track-title { text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 1px; margin: 0 0 7px; color: var(--muted); }
+  .track { display: flex; flex-direction: column; align-items: center; gap: 5px; max-height: 620px; overflow-y: auto; padding: 6px 2px; }
+  .tblock { width: 44px; height: 40px; border: 1.5px solid #d1ccbe; border-radius: 8px; background: #faf8f2; display: grid; place-items: center; position: relative; flex: none; color: #8f8b7e; font-size: 18px; font-weight: 900; }
+  .tblock.red { border-color: #b98b87; color: #8f3733; background: #fff5f3; }
+  .tblock.gift { border-color: #d5b453; color: #9a7114; background: #fff9e6; }
+  .tblock.current { outline: 3px solid var(--ink); outline-offset: 1px; background: var(--ink); color: #fff; }
+  .tblock small { position: absolute; bottom: -14px; font-size: 9px; color: var(--muted); white-space: nowrap; font-weight: 700; }
+  .tblock.current small { color: var(--ink); }
+  .tlegend { margin-top: 15px; font-size: 9.5px; color: var(--muted); line-height: 1.7; text-align: center; }
+
+  .run-summary { position: fixed; right: 18px; bottom: 16px; z-index: 20; background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 8px 11px; font-size: 11px; line-height: 1.65; color: var(--muted); box-shadow: 0 4px 14px rgba(0,0,0,.1); }
+  .run-summary b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(15,15,10,.62); display: none; place-items: center; padding: 18px; }
+  .overlay.open { display: grid; }
+  .sheet { width: min(620px, 100%); max-height: 92vh; overflow-y: auto; background: var(--paper); border: 2.5px solid var(--line); border-radius: 16px; padding: 22px; }
+  .kicker { margin: 0 0 5px; font-size: 10px; letter-spacing: 3px; color: var(--muted); font-weight: 800; }
+  .sheet h2 { margin: 0; font-size: 25px; }
+  .sci { margin: 4px 0 0; font-size: 12px; font-style: italic; color: var(--muted); }
+  .score-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 20px 0; }
+  .score-box { border: 2px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+  .score-box span { display: block; font-size: 10px; color: var(--muted); }
+  .score-box strong { display: block; margin-top: 4px; font-size: 21px; font-variant-numeric: tabular-nums; }
+  .score-box.hurt strong { color: var(--red); }
+  .result-line { font-size: 12.5px; color: var(--muted); text-align: center; min-height: 20px; }
+  .sheet .btn { width: 100%; margin-top: 16px; }
+
+  .skills { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 16px; }
+  .skill { border: 2px solid var(--line); border-radius: 10px; background: #faf8f2; padding: 11px 12px; text-align: left; cursor: pointer; font-family: inherit; }
+  .skill:hover { background: #f0ecdf; }
+  .skill b { display: block; font-size: 14px; }
+  .skill small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+  .skill.gift { border-color: #c99a1f; }
+
+  .settle-list { margin: 14px 0; max-height: 220px; overflow-y: auto; border-top: 1.5px solid #e2ded2; }
+  .settle-row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 2px; border-bottom: 1.5px solid #e2ded2; font-size: 12px; }
+  .settle-row b { font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 280px minmax(0, 1fr); }
+    .right { display: none; }
+  }
+  @media (max-width: 720px) {
+    .app { padding: 12px; }
+    .layout { grid-template-columns: 1fr; }
+    .selector { min-height: 0; }
+    .stage { min-height: 280px; }
+    .run-summary { right: 8px; bottom: 8px; }
+    .topstats { gap: 9px; }
+    .stat strong { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="back" href="index.html">← 返回</a>
+    <div class="topstats">
+      <span class="stat">层数<strong id="floorStat">1</strong></span>
+      <span class="stat">阈值<strong id="thresholdStat">250</strong></span>
+      <span class="stat hot">伤害系数<strong id="coeffStat">×1.00</strong></span>
+      <span class="stat">总分<strong id="scoreStat">0</strong></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel left">
+      <div class="hpbox">
+        <div class="hp-head"><b>生命</b><span id="hpSub">1500 / 1500</span></div>
+        <div class="hp-track">
+          <div class="hp-fill" id="hpFill"></div>
+          <div class="shield-fill" id="shieldFill"></div>
+          <span class="hp-text" id="hpText">1500</span>
+        </div>
+      </div>
+      <div class="selector">
+        <div class="crumb" id="crumb"></div>
+        <div class="search-wrap"><input class="search" id="search" placeholder="搜索分类或物种…" autocomplete="off"></div>
+        <ul class="opts" id="opts"></ul>
+        <div class="sel-species" id="spWrap" hidden>
+          <input id="spInput" placeholder="种名（可选，命中 +200）" autocomplete="off">
+        </div>
+        <div class="sel-foot">
+          <button class="btn ghost" id="upBtn" type="button">上一级</button>
+          <button class="btn" id="submitBtn" type="button">确定</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="center">
+      <div class="stage" id="stage">
+        <div class="fallback">🌿</div>
+        <span class="floor-tag" id="floorTag">第 1 层</span>
+        <span class="credit" id="credit"></span>
+      </div>
+      <div class="hint-bar">
+        <button class="btn ghost" id="hintOrderBtn" type="button">目级提示 ×0</button>
+        <button class="btn ghost" id="hintClassBtn" type="button">纲级提示 ×0</button>
+        <span class="hint-text" id="hintText"></span>
+      </div>
+    </section>
+
+    <aside class="right">
+      <p class="track-title">爬塔进度</p>
+      <div class="track" id="track"></div>
+      <div class="tlegend">灰色 ? 普通层<br>红色 ? 整五层<br>金色礼物 奖励层</div>
+    </aside>
+  </main>
+</div>
+
+<div class="run-summary" id="runSummary">
+  当前获得整卡：<b id="sumFull">0</b><br>
+  碎片：<b id="sumFrag">0</b><br>
+  生态币：<b id="sumCoins">0</b>
+</div>
+
+<div class="overlay" id="resultOverlay">
+  <div class="sheet">
+    <p class="kicker">答案</p>
+    <h2 id="resName"></h2>
+    <p class="sci" id="resSci"></p>
+    <div class="score-row">
+      <div class="score-box"><span>本题得分</span><strong id="resScore">0</strong></div>
+      <div class="score-box"><span>本层阈值</span><strong id="resThreshold">0</strong></div>
+      <div class="score-box hurt"><span>受到伤害</span><strong id="resDamage">0</strong></div>
+    </div>
+    <p class="result-line" id="resLine"></p>
+    <button class="btn" id="continueBtn" type="button">继续</button>
+  </div>
+</div>
+
+<div class="overlay" id="skillOverlay">
+  <div class="sheet">
+    <p class="kicker">奖励层</p>
+    <h2 id="skillTitle">选择一项技能</h2>
+    <p class="result-line">通过第 <span id="skillFloor"></span> 层，选择一项奖励继续爬塔。</p>
+    <div class="skills" id="skillList"></div>
+  </div>
+</div>
+
+<div class="overlay" id="settleOverlay">
+  <div class="sheet">
+    <p class="kicker">挑战结束</p>
+    <h2 id="settleTitle">爬到第 1 层</h2>
+    <p class="result-line" id="settleLine"></p>
+    <div class="settle-list" id="settleList"></div>
+    <button class="btn" id="restartBtn" type="button">再爬一次</button>
+    <button class="btn ghost" id="menuBtn" type="button">返回主菜单</button>
+  </div>
+</div>
+
+<script src="data/tree.js"></script>
+<script src="data/collection.js"></script>
+<script src="data/coins.js"></script>
+<script src="data/codex.js"></script>
+<script src="data/protected.js"></script>
+<script src="data/name_sort.js"></script>
+<script src="data/extinct_effect.js"></script>
+<script>
+(function () {
+  'use strict';
+  var MAX_HP = 1500;
+  var DATA = window.BIOGUESSR_DATA || {};
+  var TREE = DATA.tree || {};
+  var SPECIES = DATA.species || [];
+  var CHILDREN = {};
+  Object.keys(TREE).forEach(function (id) {
+    var p = TREE[id].parent;
+    if (!p) return;
+    (CHILDREN[p] || (CHILDREN[p] = [])).push(id);
+  });
+  Object.keys(CHILDREN).forEach(function (id) {
+    CHILDREN[id].sort(function (a, b) {
+      return window.BioNameSort ? window.BioNameSort.compare(TREE[a].name, TREE[b].name) : 0;
+    });
+  });
+
+  var CODEX = (window.CODEX_DATA && window.CODEX_DATA.categories) || [];
+  var animalSci = {};
+  ['animal1', 'animal2', 'extinct', 'ew'].forEach(function (key) {
+    var cat = CODEX.filter(function (c) { return c.key === key; })[0];
+    if (!cat) return;
+    (cat.slots || []).forEach(function (s) { if (s && s.sci) animalSci[s.sci.toLowerCase()] = true; });
+  });
+  var ANIMAL_SPECIES = SPECIES.filter(function (s) {
+    return s.img && animalSci[(s.sci || '').toLowerCase()];
+  });
+
+  var S = {
+    floor: 1, hp: MAX_HP, shield: 0, score: 0, coins: 0, bonusCoins: 0,
+    hitReductions: 0, hints: { order: 0, 'class': 0 },
+    current: 'root', index: 0, search: '', speciesGuess: '', answer: null,
+    recent: [], drops: [], bonusFor: null, over: false, rewardsApplied: false,
+    busy: false, result: null
+  };
+
+  var els = {
+    floorStat: document.getElementById('floorStat'),
+    thresholdStat: document.getElementById('thresholdStat'),
+    coeffStat: document.getElementById('coeffStat'),
+    scoreStat: document.getElementById('scoreStat'),
+    hpFill: document.getElementById('hpFill'),
+    shieldFill: document.getElementById('shieldFill'),
+    hpText: document.getElementById('hpText'),
+    hpSub: document.getElementById('hpSub'),
+    crumb: document.getElementById('crumb'),
+    search: document.getElementById('search'),
+    opts: document.getElementById('opts'),
+    spWrap: document.getElementById('spWrap'),
+    spInput: document.getElementById('spInput'),
+    upBtn: document.getElementById('upBtn'),
+    submitBtn: document.getElementById('submitBtn'),
+    stage: document.getElementById('stage'),
+    floorTag: document.getElementById('floorTag'),
+    credit: document.getElementById('credit'),
+    hintOrderBtn: document.getElementById('hintOrderBtn'),
+    hintClassBtn: document.getElementById('hintClassBtn'),
+    hintText: document.getElementById('hintText'),
+    track: document.getElementById('track'),
+    runSummary: document.getElementById('runSummary'),
+    sumFull: document.getElementById('sumFull'),
+    sumFrag: document.getElementById('sumFrag'),
+    sumCoins: document.getElementById('sumCoins'),
+    resultOverlay: document.getElementById('resultOverlay'),
+    resName: document.getElementById('resName'),
+    resSci: document.getElementById('resSci'),
+    resScore: document.getElementById('resScore'),
+    resThreshold: document.getElementById('resThreshold'),
+    resDamage: document.getElementById('resDamage'),
+    resLine: document.getElementById('resLine'),
+    continueBtn: document.getElementById('continueBtn'),
+    skillOverlay: document.getElementById('skillOverlay'),
+    skillTitle: document.getElementById('skillTitle'),
+    skillFloor: document.getElementById('skillFloor'),
+    skillList: document.getElementById('skillList'),
+    settleOverlay: document.getElementById('settleOverlay'),
+    settleTitle: document.getElementById('settleTitle'),
+    settleLine: document.getElementById('settleLine'),
+    settleList: document.getElementById('settleList'),
+    restartBtn: document.getElementById('restartBtn'),
+    menuBtn: document.getElementById('menuBtn')
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function thresholdFor(n) {
+    if (n <= 50) return Math.round(250 + (650 - 250) * (n - 1) / 49);
+    return 650;
+  }
+  function baseCoeff(n) { return n >= 51 ? 1.05 + 0.05 * (n - 51) : 1; }
+  function coeff() { return Math.round(Math.max(0.5, baseCoeff(S.floor) - S.hitReductions * 0.05) * 100) / 100; }
+  function lineage(id) {
+    var out = [], cur = id;
+    while (cur && cur !== 'root' && TREE[cur]) { out.unshift(cur); cur = TREE[cur].parent; }
+    return out;
+  }
+  function rankIndex(rank) {
+    return { '界': 0, '门': 1, '纲': 2, '目': 3, '科': 4, '属': 5 }[rank];
+  }
+  function baseScore(levels) {
+    if (levels <= 0) return 0;
+    if (levels >= 6) return 1000;
+    return Math.round(100 + 900 * Math.pow((levels - 1) / 5, 1.3));
+  }
+  function speciesMatches(sp, guess) {
+    var g = String(guess || '').trim().toLowerCase();
+    return !!g && (g === sp.name.toLowerCase() || g === sp.sci.toLowerCase() ||
+      g === sp.sci.toLowerCase().split(' ').slice(-1)[0]);
+  }
+  function pickAnswer() {
+    var pool = SPECIES.filter(function (s) { return s.img; });
+    if (S.floor % 5 === 0 && ANIMAL_SPECIES.length) pool = ANIMAL_SPECIES;
+    var cand = pool.filter(function (s) { return S.recent.indexOf(s.id) === -1; });
+    if (!cand.length) cand = pool;
+    var sp = cand[Math.floor(Math.random() * cand.length)] || SPECIES[0];
+    S.recent.push(sp.id);
+    while (S.recent.length > 12) S.recent.shift();
+    return sp;
+  }
+
+  function hpColor(ratio) {
+    ratio = Math.max(0, Math.min(1, ratio));
+    return 'hsl(' + Math.round(ratio * 120) + ', 68%, 40%)';
+  }
+  function renderHp() {
+    var total = S.hp + S.shield;
+    var scale = Math.max(MAX_HP, total);
+    var hpPct = S.hp / scale * 100;
+    var shieldPct = S.shield / scale * 100;
+    els.hpFill.style.width = hpPct + '%';
+    els.hpFill.style.background = hpColor(S.hp / MAX_HP);
+    els.shieldFill.style.left = hpPct + '%';
+    els.shieldFill.style.width = shieldPct + '%';
+    els.hpText.textContent = total;
+    els.hpSub.textContent = S.shield > 0 ? S.hp + ' 生命 + ' + S.shield + ' 护盾' : S.hp + ' / ' + MAX_HP;
+  }
+  function renderStats() {
+    els.floorStat.textContent = S.floor;
+    els.thresholdStat.textContent = thresholdFor(S.floor);
+    els.coeffStat.textContent = '×' + coeff().toFixed(2);
+    els.scoreStat.textContent = S.floor - 1;
+    els.floorTag.textContent = '第 ' + S.floor + ' 层' + (S.floor % 5 === 0 ? ' · 保护动物' : '');
+    els.hintOrderBtn.textContent = '目级提示 ×' + S.hints.order;
+    els.hintClassBtn.textContent = '纲级提示 ×' + S.hints['class'];
+    els.hintOrderBtn.disabled = S.hints.order <= 0;
+    els.hintClassBtn.disabled = S.hints['class'] <= 0;
+    els.sumFull.textContent = S.drops.filter(function (d) { return d.full; }).length;
+    els.sumFrag.textContent = S.drops.filter(function (d) { return !d.full; }).length;
+    els.sumCoins.textContent = S.coins + S.bonusCoins;
+  }
+  function renderTrack() {
+    var html = '';
+    for (var f = S.floor + 9; f >= S.floor + 1; f--) {
+      var type = f % 5 === 0 ? 'red' : '';
+      html += '<div class="tblock ' + type + '"><span>?</span><small>第 ' + f + ' 层</small></div>';
+    }
+    if (S.bonusFor != null) {
+      html += '<div class="tblock gift"><span>🎁</span><small>' + S.bonusFor + '.5</small></div>';
+    }
+    var curType = S.floor % 5 === 0 ? 'red' : '';
+    html += '<div class="tblock ' + curType + ' current"><span>?</span><small>第 ' + S.floor + ' 层</small></div>';
+    els.track.innerHTML = html;
+  }
+  function renderSide() {
+    var path = lineage(S.current);
+    var crumb = '<button data-go="root"' + (S.current === 'root' ? ' class="current"' : '') + '>生物</button>';
+    path.forEach(function (id) {
+      crumb += '<span>›</span><button data-go="' + id + '"' +
+        (id === S.current ? ' class="current"' : '') + '>' + esc(TREE[id].name) + '</button>';
+    });
+    els.crumb.innerHTML = crumb;
+    var kids = (CHILDREN[S.current] || []).slice();
+    if (S.search.trim()) {
+      var q = S.search.trim().toLowerCase(), hits = [];
+      Object.keys(TREE).forEach(function (id) {
+        if (TREE[id].name && TREE[id].name.toLowerCase().indexOf(q) !== -1) hits.push({ kind: 'taxon', id: id });
+      });
+      SPECIES.forEach(function (sp) {
+        if ((sp.name || '').toLowerCase().indexOf(q) !== -1 || (sp.sci || '').toLowerCase().indexOf(q) !== -1) {
+          hits.push({ kind: 'species', sp: sp });
+        }
+      });
+      kids = [];
+      els.opts.innerHTML = hits.slice(0, 40).map(function (h) {
+        if (h.kind === 'species') {
+          return '<li><button class="opt" data-species="' + h.sp.id + '"><span>' + esc(h.sp.name) +
+            '</span><small>种</small></button></li>';
+        }
+        return '<li><button class="opt" data-id="' + h.id + '"><span>' + esc(TREE[h.id].name) +
+          '</span><small>' + esc(TREE[h.id].rank) + '</small></button></li>';
+      }).join('') || '<li class="opt empty">没有匹配</li>';
+    } else {
+      els.opts.innerHTML = kids.map(function (id) {
+        return '<li><button class="opt" data-id="' + id + '"><span>' + esc(TREE[id].name) +
+          '</span><small>' + esc(TREE[id].rank) + '</small></button></li>';
+      }).join('') || '<li class="opt empty">已到最低层级，可填写种名</li>';
+    }
+    els.spWrap.hidden = S.current === 'root' || TREE[S.current].rank !== '属';
+    els.spInput.value = S.speciesGuess;
+    els.upBtn.disabled = S.current === 'root';
+  }
+  function renderAll() { renderHp(); renderStats(); renderTrack(); renderSide(); }
+
+  function useHint(kind) {
+    if (!S.answer || S.hints[kind] <= 0 || S.busy) return;
+    var rank = kind === 'order' ? '目' : '纲';
+    var cur = S.answer.genus, name = '';
+    while (cur && TREE[cur]) {
+      if (TREE[cur].rank === rank) { name = TREE[cur].name; break; }
+      cur = TREE[cur].parent;
+    }
+    if (!name) return;
+    S.hints[kind] -= 1;
+    els.hintText.textContent = '提示：正确答案的' + rank + '是「' + name + '」';
+    renderStats();
+  }
+
+  function startFloor() {
+    S.bonusFor = null;
+    S.answer = pickAnswer();
+    S.current = 'root';
+    S.index = 0;
+    S.search = '';
+    S.speciesGuess = '';
+    S.busy = false;
+    els.search.value = '';
+    els.hintText.textContent = '';
+    els.resultOverlay.classList.remove('open');
+    els.skillOverlay.classList.remove('open');
+    els.stage.innerHTML = '<div class="fallback">🌿</div>' +
+      '<span class="floor-tag" id="floorTag">第 ' + S.floor + ' 层</span>' +
+      '<span class="credit" id="credit"></span>';
+    els.floorTag = document.getElementById('floorTag');
+    els.credit = document.getElementById('credit');
+    var img = document.createElement('img');
+    img.alt = '待识别物种';
+    img.src = S.answer.img;
+    img.onload = function () { els.stage.querySelector('.fallback') && els.stage.querySelector('.fallback').remove(); };
+    els.stage.insertBefore(img, els.stage.firstChild);
+    els.credit.textContent = S.answer.credit || '';
+    if (window.BioProtected) window.BioProtected.applyStage(els.stage, S.answer.sci);
+    if (window.BioExtinctEffect && window.BioProtected && window.BioProtected.get) {
+      var card = window.BioProtected.get(S.answer.sci);
+      if (card && card.tier === 3) window.BioExtinctEffect.play(S.answer.id);
+    }
+    renderAll();
+  }
+
+  function submitGuess() {
+    if (S.busy || S.over || !S.answer) return;
+    S.busy = true;
+    var sp = S.answer;
+    var ansLine = lineage(sp.genus);
+    var guessLine = lineage(S.current);
+    var shared = 0;
+    while (shared < ansLine.length && shared < guessLine.length && ansLine[shared] === guessLine[shared]) shared++;
+    var speciesHit = S.current === sp.genus && speciesMatches(sp, S.speciesGuess);
+    var score = baseScore(shared) + (speciesHit ? 200 : 0);
+    var threshold = thresholdFor(S.floor);
+    var orderHit = shared >= 4;
+    var familyHit = shared >= 5;
+    var damage = Math.max(0, threshold - score);
+    if (S.floor % 10 === 0) {
+      if (!familyHit) damage += 100;
+    } else if (S.floor % 5 === 0) {
+      if (!orderHit) damage += 75;
+    }
+    damage = Math.round(damage * coeff());
+    if (speciesHit) {
+      var heal = score > threshold ? Math.round((score - threshold) * 0.2) : 0;
+      S.hp = Math.min(MAX_HP, S.hp + heal);
+      S.hitReductions = Math.min(99, S.hitReductions + 1);
+      if (heal > 0) els.hintText.textContent = '种名命中，恢复 ' + heal + ' 生命';
+    }
+    var absorbed = Math.min(S.shield, damage);
+    S.shield -= absorbed;
+    var hpDamage = Math.max(0, damage - absorbed);
+    S.hp = Math.max(0, S.hp - hpDamage);
+    S.result = { sp: sp, score: score, threshold: threshold, damage: damage, speciesHit: speciesHit, shared: shared };
+    S.busy = false;
+    S.over = S.hp <= 0;
+    renderHp();
+    els.resName.textContent = sp.name;
+    els.resSci.textContent = sp.sci || '';
+    els.resScore.textContent = score;
+    els.resThreshold.textContent = threshold;
+    els.resDamage.textContent = damage;
+    els.resLine.textContent = '通过层级：' + (score >= threshold && !S.over ? '是' : '否') +
+      (S.over ? ' · 生命耗尽' : '');
+    els.continueBtn.textContent = S.over ? '查看结算' : '继续';
+    els.resultOverlay.classList.add('open');
+    renderStats();
+  }
+
+  function finishFloor() {
+    var n = S.floor;
+    if (S.over) { showSettlement(); return; }
+    S.coins += 10 + 5 * Math.floor(n / 10) + (n % 5 === 0 ? 50 : 0);
+    if (n % 10 === 0) {
+      S.drops.push({ sp: S.answer, full: Math.random() < 0.1 });
+    }
+    renderStats();
+    if (n % 5 === 0) {
+      S.bonusFor = n;
+      showSkills();
+    } else {
+      S.floor = n + 1;
+      startFloor();
+    }
+  }
+
+  function makeSkill() {
+    var r = Math.random();
+    if (r < 0.45) {
+      var p = Math.random(), pct = p < 0.01 ? 200 : p < 0.10 ? 50 : p < 0.40 ? 30 : 10;
+      return { id: 'shield' + pct, kind: 'shield', title: '护盾 +' + pct + '%', desc: '获得当前生命 ' + pct + '% 的银灰护盾', apply: function () { S.shield += Math.round(S.hp * pct / 100); } };
+    }
+    if (r < 0.75) {
+      var c = Math.random(), amount = c < 0.1 ? 200 : c < 0.4 ? 100 : 50;
+      return { id: 'coin' + amount, kind: 'coin', title: '生态币 +' + amount, desc: '结算时额外获得 ' + amount + ' 生态币', apply: function () { S.bonusCoins += amount; } };
+    }
+    var h = Math.random() < 0.25 ? 'order' : 'class';
+    return {
+      id: 'hint' + h, kind: 'hint',
+      title: h === 'order' ? '目级提示卡' : '纲级提示卡',
+      desc: h === 'order' ? '可查看正确答案的目' : '可查看正确答案的纲',
+      apply: function () { S.hints[h] += 1; }
+    };
+  }
+  function showSkills() {
+    var skills = [], seen = {};
+    var guard = 0;
+    while (skills.length < 3 && guard++ < 30) {
+      var s = makeSkill();
+      if (!seen[s.id]) { seen[s.id] = true; skills.push(s); }
+    }
+    els.skillTitle.textContent = '第 ' + S.bonusFor + '.5 层 · 选择技能';
+    els.skillFloor.textContent = S.bonusFor;
+    els.skillList.innerHTML = skills.map(function (s, i) {
+      return '<button class="skill' + (s.kind === 'hint' ? ' gift' : '') + '" data-skill="' + i + '"><b>' + esc(s.title) + '</b><small>' + esc(s.desc) + '</small></button>';
+    }).join('');
+    els.skillList.onclick = function (e) {
+      var b = e.target.closest('[data-skill]');
+      if (!b) return;
+      var s = skills[parseInt(b.getAttribute('data-skill'), 10)];
+      if (!s) return;
+      s.apply();
+      els.skillOverlay.classList.remove('open');
+      S.floor = S.bonusFor + 1;
+      S.bonusFor = null;
+      startFloor();
+    };
+    els.skillOverlay.classList.add('open');
+    renderTrack();
+  }
+
+  function showSettlement() {
+    if (S.rewardsApplied) return;
+    S.rewardsApplied = true;
+    var totalCoins = S.coins + S.bonusCoins;
+    if (window.BioCoins) window.BioCoins.add(totalCoins);
+    var full = 0, frag = 0;
+    S.drops.forEach(function (d) {
+      if (!d.sp || !window.BioCollection) return;
+      var key = (d.sp.sci || '').toLowerCase();
+      if (d.full) { window.BioCollection.unlock(key); full++; }
+      else { window.BioCollection.add(key, 1); frag++; }
+    });
+    els.settleTitle.textContent = '爬到第 ' + S.floor + ' 层';
+    els.settleLine.textContent = '本局共获得 ' + totalCoins + ' 生态币';
+    els.settleList.innerHTML =
+      '<div class="settle-row"><span>整卡</span><b>' + full + '</b></div>' +
+      '<div class="settle-row"><span>碎片</span><b>' + frag + '</b></div>' +
+      '<div class="settle-row"><span>生态币</span><b>' + totalCoins + '</b></div>' +
+      S.drops.map(function (d) {
+        return '<div class="settle-row"><span>' + esc(d.sp.name) + '</span><b>' + (d.full ? '整卡' : '碎片 +1') + '</b></div>';
+      }).join('');
+    els.settleOverlay.classList.add('open');
+    els.resultOverlay.classList.remove('open');
+  }
+
+  els.crumb.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]');
+    if (!b) return;
+    S.current = b.getAttribute('data-go');
+    S.search = '';
+    els.search.value = '';
+    S.speciesGuess = '';
+    renderSide();
+  });
+  els.opts.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-id],[data-species]');
+    if (!b) return;
+    var sid = b.getAttribute('data-species');
+    if (sid) {
+      var sp = SPECIES.filter(function (x) { return x.id === sid; })[0];
+      if (!sp) return;
+      S.current = sp.genus;
+      S.speciesGuess = sp.name;
+      S.search = '';
+      els.search.value = '';
+      renderSide();
+      return;
+    }
+    S.current = b.getAttribute('data-id');
+    S.index = 0;
+    S.speciesGuess = '';
+    S.search = '';
+    els.search.value = '';
+    renderSide();
+  });
+  els.search.addEventListener('input', function () { S.search = this.value; renderSide(); });
+  els.spInput.addEventListener('input', function () { S.speciesGuess = this.value; });
+  els.spInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitGuess(); } });
+  els.upBtn.addEventListener('click', function () {
+    if (S.current === 'root') return;
+    S.current = TREE[S.current].parent || 'root';
+    S.speciesGuess = '';
+    renderSide();
+  });
+  els.submitBtn.addEventListener('click', submitGuess);
+  els.hintOrderBtn.addEventListener('click', function () { useHint('order'); });
+  els.hintClassBtn.addEventListener('click', function () { useHint('class'); });
+  els.continueBtn.addEventListener('click', function () {
+    els.resultOverlay.classList.remove('open');
+    finishFloor();
+  });
+  els.restartBtn.addEventListener('click', function () { location.reload(); });
+  els.menuBtn.addEventListener('click', function () { location.href = 'index.html'; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !els.resultOverlay.classList.contains('open') &&
+        !els.skillOverlay.classList.contains('open') && document.activeElement !== els.spInput) {
+      e.preventDefault(); submitGuess();
+    }
+  });
+
+  startFloor();
+})();
+</script>
+</body>
+</html>

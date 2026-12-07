@@ -367,6 +367,16 @@
         <span class="card-title">单人模式</span>
       </button>
 
+      <button class="menu-card" data-action="tower">
+        <span class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21h16M6 21V9l6-5 6 5v12"/>
+            <path d="M9 21v-5h6v5M9 11h.01M15 11h.01M12 9v4"/>
+          </svg>
+        </span>
+        <span class="card-title">无限挑战</span>
+      </button>
+
       <button class="menu-card" data-action="duo">
         <span class="card-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -494,6 +504,7 @@
           var action = card.getAttribute('data-action');
           if (action === 'daily') { location.href = 'guess.html?mode=daily'; return; }
           if (action === 'gacha') { location.href = 'gacha.html'; return; }
+          if (action === 'tower') { location.href = 'tower.html'; return; }
           openDiff(action);
         });
       });

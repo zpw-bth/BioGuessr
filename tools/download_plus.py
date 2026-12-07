@@ -212,7 +212,7 @@ def balanced_genera(candidates, class_of, class_counts, count):
         weights = []
         for nid, _, _ in remaining:
             size = class_counts.get(class_of.get(nid, "未知纲"), 0)
-            weights.append(1.0 / (1.0 + size / 40.0))
+            weights.append(1.0 / (1.0 + size / 100.0))
         total = sum(weights)
         r = random.random() * total
         hit = len(remaining) - 1
