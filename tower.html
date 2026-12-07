@@ -53,6 +53,13 @@
   .crumb button.current { color: var(--ink); font-weight: 800; }
   .search-wrap { padding: 7px 9px 0; }
   .search { width: 100%; padding: 8px 9px; border: 2px solid var(--line); border-radius: 8px; font-family: inherit; font-size: 12px; }
+  .sort-row { display: flex; gap: 6px; padding: 6px 9px 0; }
+  .sort-btn {
+    border: 1.5px solid #d8d4c8; background: #fff; color: var(--muted);
+    border-radius: 6px; padding: 4px 8px; font-family: inherit;
+    font-size: 10.5px; font-weight: 700; cursor: pointer;
+  }
+  .sort-btn.active { border-color: var(--line); background: var(--ink); color: #f4f2ec; }
   .opts { list-style: none; margin: 0; padding: 7px; overflow-y: auto; max-height: 360px; flex: 1; }
   .opt { width: 100%; display: flex; justify-content: space-between; gap: 8px; border: 1.5px solid transparent; border-radius: 7px; background: #faf8f2; padding: 7px 8px; margin-bottom: 3px; font-family: inherit; font-size: 12px; text-align: left; cursor: pointer; }
   .opt:hover { border-color: #d8d3c5; background: #f4f0e5; }
@@ -95,17 +102,18 @@
 
   .overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(15,15,10,.62); display: none; place-items: center; padding: 18px; }
   .overlay.open { display: grid; }
-  .sheet { width: min(620px, 100%); max-height: 92vh; overflow-y: auto; background: var(--paper); border: 2.5px solid var(--line); border-radius: 16px; padding: 22px; }
-  .kicker { margin: 0 0 5px; font-size: 10px; letter-spacing: 3px; color: var(--muted); font-weight: 800; }
-  .sheet h2 { margin: 0; font-size: 25px; }
-  .sci { margin: 4px 0 0; font-size: 12px; font-style: italic; color: var(--muted); }
+  .sheet { width: min(620px, 100%); max-height: 92vh; overflow-y: auto; background: #fbfaf6; border: 2.5px solid var(--line); border-radius: 18px; padding: 24px; }
+  .kicker { margin: 0 0 5px; font-size: 11px; letter-spacing: 3px; color: var(--muted); font-weight: 800; }
+  .sheet h2 { margin: 0; font-size: 28px; letter-spacing: .5px; }
+  .sci { margin: 4px 0 0; font-size: 13px; font-style: italic; color: var(--muted); }
+  .result-score { margin: 18px 0 2px; text-align: center; font-size: 64px; line-height: 1; font-weight: 900; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
   .score-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 20px 0; }
   .score-box { border: 2px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
   .score-box span { display: block; font-size: 10px; color: var(--muted); }
   .score-box strong { display: block; margin-top: 4px; font-size: 21px; font-variant-numeric: tabular-nums; }
   .score-box.hurt strong { color: var(--red); }
   .result-line { font-size: 12.5px; color: var(--muted); text-align: center; min-height: 20px; }
-  .sheet .btn { width: 100%; margin-top: 16px; }
+  .sheet .btn { width: 100%; margin-top: 10px; padding: 13px 15px; font-size: 15px; }
 
   .skills { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 16px; }
   .skill { border: 2px solid var(--line); border-radius: 10px; background: #faf8f2; padding: 11px 12px; text-align: left; cursor: pointer; font-family: inherit; }
@@ -114,8 +122,8 @@
   .skill small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
   .skill.gift { border-color: #c99a1f; }
 
-  .settle-list { margin: 14px 0; max-height: 220px; overflow-y: auto; border-top: 1.5px solid #e2ded2; }
-  .settle-row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 2px; border-bottom: 1.5px solid #e2ded2; font-size: 12px; }
+  .settle-list { margin: 16px 0 6px; max-height: 220px; overflow-y: auto; border-top: 1.5px solid #e2ded2; }
+  .settle-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1.5px solid #e2ded2; font-size: 12.5px; }
   .settle-row b { font-variant-numeric: tabular-nums; }
 
   @media (max-width: 980px) {
@@ -157,6 +165,10 @@
       <div class="selector">
         <div class="crumb" id="crumb"></div>
         <div class="search-wrap"><input class="search" id="search" placeholder="搜索分类或物种…" autocomplete="off"></div>
+        <div class="sort-row">
+          <button class="sort-btn active" type="button" data-sort="initial">首字母</button>
+          <button class="sort-btn" type="button" data-sort="obs">观测数</button>
+        </div>
         <ul class="opts" id="opts"></ul>
         <div class="sel-species" id="spWrap" hidden>
           <input id="spInput" placeholder="种名（可选，命中 +200）" autocomplete="off">
@@ -205,7 +217,6 @@
       <div class="score-box"><span>本层阈值</span><strong id="resThreshold">0</strong></div>
       <div class="score-box hurt"><span>受到伤害</span><strong id="resDamage">0</strong></div>
     </div>
-    <p class="result-line" id="resLine"></p>
     <button class="btn" id="continueBtn" type="button">继续</button>
   </div>
 </div>
@@ -222,7 +233,7 @@
 <div class="overlay" id="settleOverlay">
   <div class="sheet">
     <p class="kicker">挑战结束</p>
-    <h2 id="settleTitle">爬到第 1 层</h2>
+    <div class="result-score" id="settleScore">0</div>
     <p class="result-line" id="settleLine"></p>
     <div class="settle-list" id="settleList"></div>
     <button class="btn" id="restartBtn" type="button">再爬一次</button>
@@ -273,7 +284,7 @@
     hitReductions: 0, hints: { order: 0, 'class': 0 },
     current: 'root', index: 0, search: '', speciesGuess: '', answer: null,
     recent: [], drops: [], bonusFor: null, over: false, rewardsApplied: false,
-    busy: false, result: null
+    busy: false, result: null, sortMode: 'initial'
   };
 
   var els = {
@@ -308,14 +319,13 @@
     resScore: document.getElementById('resScore'),
     resThreshold: document.getElementById('resThreshold'),
     resDamage: document.getElementById('resDamage'),
-    resLine: document.getElementById('resLine'),
     continueBtn: document.getElementById('continueBtn'),
     skillOverlay: document.getElementById('skillOverlay'),
     skillTitle: document.getElementById('skillTitle'),
     skillFloor: document.getElementById('skillFloor'),
     skillList: document.getElementById('skillList'),
     settleOverlay: document.getElementById('settleOverlay'),
-    settleTitle: document.getElementById('settleTitle'),
+    settleScore: document.getElementById('settleScore'),
     settleLine: document.getElementById('settleLine'),
     settleList: document.getElementById('settleList'),
     restartBtn: document.getElementById('restartBtn'),
@@ -417,6 +427,16 @@
     });
     els.crumb.innerHTML = crumb;
     var kids = (CHILDREN[S.current] || []).slice();
+    if (S.sortMode === 'obs') {
+      kids.sort(function (a, b) {
+        return (TREE[b].obs || 0) - (TREE[a].obs || 0) ||
+          window.BioNameSort.compare(TREE[a].name, TREE[b].name);
+      });
+    } else {
+      kids.sort(function (a, b) {
+        return window.BioNameSort.compare(TREE[a].name, TREE[b].name);
+      });
+    }
     if (S.search.trim()) {
       var q = S.search.trim().toLowerCase(), hits = [];
       Object.keys(TREE).forEach(function (id) {
@@ -532,8 +552,6 @@
     els.resScore.textContent = score;
     els.resThreshold.textContent = threshold;
     els.resDamage.textContent = damage;
-    els.resLine.textContent = '通过层级：' + (score >= threshold && !S.over ? '是' : '否') +
-      (S.over ? ' · 生命耗尽' : '');
     els.continueBtn.textContent = S.over ? '查看结算' : '继续';
     els.resultOverlay.classList.add('open');
     renderStats();
@@ -613,7 +631,7 @@
       if (d.full) { window.BioCollection.unlock(key); full++; }
       else { window.BioCollection.add(key, 1); frag++; }
     });
-    els.settleTitle.textContent = '爬到第 ' + S.floor + ' 层';
+    els.settleScore.textContent = S.floor;
     els.settleLine.textContent = '本局共获得 ' + totalCoins + ' 生态币';
     els.settleList.innerHTML =
       '<div class="settle-row"><span>整卡</span><b>' + full + '</b></div>' +
@@ -661,6 +679,15 @@
     renderSide();
   });
   els.search.addEventListener('input', function () { S.search = this.value; renderSide(); });
+  document.querySelectorAll('.sort-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      S.sortMode = btn.getAttribute('data-sort') === 'obs' ? 'obs' : 'initial';
+      document.querySelectorAll('.sort-btn').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      renderSide();
+    });
+  });
   els.spInput.addEventListener('input', function () { S.speciesGuess = this.value; });
   els.spInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitGuess(); } });
   els.upBtn.addEventListener('click', function () {
