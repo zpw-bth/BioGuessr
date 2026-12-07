@@ -231,6 +231,8 @@
 <script src="data/tree.js"></script>
 <script src="data/collection.js"></script>
 <script src="data/coins.js"></script>
+<script src="data/cloud_config.js"></script>
+<script src="data/cloud.js"></script>
 <script src="data/codex.js"></script>
 <script src="data/protected.js"></script>
 <script src="data/name_sort.js"></script>
@@ -619,6 +621,10 @@
       }).join('');
     els.settleOverlay.classList.add('open');
     els.resultOverlay.classList.remove('open');
+    if (window.BioCloud && window.BioCloud.hasSession && window.BioCloud.hasSession() &&
+        typeof window.BioCloud.rpc === 'function') {
+      window.BioCloud.rpc('submit_tower_score', { p_floor: S.floor }).catch(function () {});
+    }
   }
 
   els.crumb.addEventListener('click', function (e) {

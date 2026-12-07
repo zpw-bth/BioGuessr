@@ -200,6 +200,88 @@
 
   .menu-card.wide { grid-column: 1 / -1; min-height: 120px; }
 
+  /* 难度开关：简单绿 / 困难红 */
+  .diff-switch {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .diff-switch .switch-track {
+    position: relative;
+    width: 48px;
+    height: 25px;
+    border: 2px solid #25251c;
+    border-radius: 999px;
+    background: #3a7d5c;
+    transition: background .18s ease;
+  }
+  .diff-switch .switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.35);
+    transition: left .18s ease;
+  }
+  .diff-switch[data-mode="hard"] .switch-track { background: #a84545; }
+  .diff-switch[data-mode="hard"] .switch-knob { left: 25px; }
+  .diff-switch .switch-label {
+    font-size: 9.5px;
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: .5px;
+    color: #2f6b4a;
+    background: #e9f4ec;
+    border: 1px solid #a9cbb5;
+    border-radius: 4px;
+    padding: 2px 5px;
+  }
+  .diff-switch[data-mode="hard"] .switch-label { color: #8f3733; background: #fbeceb; border-color: #d3aaa6; }
+  .diff-coin {
+    position: absolute;
+    top: 58px;
+    right: 14px;
+    z-index: 3;
+    font-size: 9px;
+    font-weight: 800;
+    color: #8f3733;
+    background: #fbeceb;
+    border: 1px solid #d3aaa6;
+    border-radius: 4px;
+    padding: 2px 5px;
+    pointer-events: none;
+  }
+  .menu-card:hover .diff-coin { background: #fff4f2; }
+
+  /* 全服排名入口：蓝框位置 */
+  .rank-link {
+    position: absolute;
+    right: 14px;
+    bottom: 13px;
+    z-index: 3;
+    font-size: 10px;
+    font-weight: 800;
+    color: #1f6f9f;
+    background: #eef7fc;
+    border: 1.5px solid #63a9d1;
+    border-radius: 4px;
+    padding: 2px 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .rank-link:hover { background: #dff0fa; }
+  .menu-card:hover .rank-link { background: #fff; color: #1f6f9f; }
+
   /* 派对卡上的待接受邀请数 */
   .card-badge {
     position: absolute;
@@ -330,6 +412,7 @@
           </svg>
         </span>
         <span class="card-title">每日挑战</span>
+        <span class="rank-link" data-rank="daily">每日排名</span>
       </button>
 
       <button class="menu-card" data-action="online">
@@ -341,7 +424,13 @@
             <path d="M12 3.5c-2.7 2.6-2.7 14.4 0 17"/>
           </svg>
         </span>
+        <span class="diff-switch" tabindex="0" data-diff-switch="online" data-mode="hard" role="switch" aria-checked="true">
+          <span class="switch-track"><span class="switch-knob"></span></span>
+          <span class="switch-label">困难</span>
+        </span>
+        <span class="diff-coin" data-diff-coin hidden>双倍生态币</span>
         <span class="card-title">在线匹配</span>
+        <span class="rank-link" data-rank="elo">全服积分</span>
       </button>
 
       <button class="menu-card" data-action="party">
@@ -364,6 +453,11 @@
             <path d="M5 21c0-3.8 3.1-6.3 7-6.3s7 2.5 7 6.3"/>
           </svg>
         </span>
+        <span class="diff-switch" tabindex="0" data-diff-switch="single" data-mode="hard" role="switch" aria-checked="true">
+          <span class="switch-track"><span class="switch-knob"></span></span>
+          <span class="switch-label">困难</span>
+        </span>
+        <span class="diff-coin" data-diff-coin hidden>双倍生态币</span>
         <span class="card-title">单人模式</span>
       </button>
 
@@ -375,6 +469,7 @@
           </svg>
         </span>
         <span class="card-title">无限挑战</span>
+        <span class="rank-link" data-rank="tower">爬塔排名</span>
       </button>
 
       <button class="menu-card" data-action="duo">
@@ -386,6 +481,11 @@
             <path d="M17.2 14.2c2.4 0 4.2 1.7 4.2 4.2"/>
           </svg>
         </span>
+        <span class="diff-switch" tabindex="0" data-diff-switch="duo" data-mode="hard" role="switch" aria-checked="true">
+          <span class="switch-track"><span class="switch-knob"></span></span>
+          <span class="switch-label">困难</span>
+        </span>
+        <span class="diff-coin" data-diff-coin hidden>双倍生态币</span>
         <span class="card-title">双人同屏</span>
       </button>
 
@@ -499,13 +599,65 @@
       }
 
       /* ---------- 事件绑定 ---------- */
+      /* ---------- 难度开关 / 排名入口 ---------- */
+      var DIFF_KEY = 'bioguessr_difficulty_v1';
+      function readDiff() {
+        return localStorage.getItem(DIFF_KEY) === 'simple' ? 'simple' : 'hard';
+      }
+      function applyDiffUI() {
+        var mode = readDiff();
+        document.querySelectorAll('[data-diff-switch]').forEach(function (el) {
+          el.setAttribute('data-mode', mode);
+          el.setAttribute('aria-checked', mode === 'hard' ? 'true' : 'false');
+          var label = el.querySelector('.switch-label');
+          if (label) label.textContent = mode === 'hard' ? '困难' : '简单';
+        });
+        document.querySelectorAll('[data-diff-coin]').forEach(function (el) {
+          el.hidden = mode !== 'hard';
+        });
+      }
+      function setDiff(mode) {
+        localStorage.setItem(DIFF_KEY, mode === 'simple' ? 'simple' : 'hard');
+        applyDiffUI();
+      }
+      function goMode(action) {
+        var diff = readDiff();
+        if (action === 'single') location.href = 'guess.html?mode=single&diff=' + diff;
+        else if (action === 'duo') location.href = 'duo.html?diff=' + diff;
+        else if (action === 'online') location.href = 'online.html?diff=' + diff;
+      }
+      document.querySelectorAll('[data-diff-switch]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          setDiff(readDiff() === 'hard' ? 'simple' : 'hard');
+        });
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            setDiff(readDiff() === 'hard' ? 'simple' : 'hard');
+          }
+        });
+      });
+      document.querySelectorAll('[data-rank]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var type = el.getAttribute('data-rank');
+          location.href = 'ranking.html?type=' + encodeURIComponent(type);
+        });
+      });
+      applyDiffUI();
+
       document.querySelectorAll('.menu-card').forEach(function (card) {
         card.addEventListener('click', function () {
           var action = card.getAttribute('data-action');
           if (action === 'daily') { location.href = 'guess.html?mode=daily'; return; }
           if (action === 'gacha') { location.href = 'gacha.html'; return; }
           if (action === 'tower') { location.href = 'tower.html'; return; }
-          openDiff(action);
+          if (action === 'party') { openDiff(action); return; }
+          goMode(action);
         });
       });
 

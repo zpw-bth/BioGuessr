@@ -64,6 +64,8 @@ foreach ($f in $htmlFiles) {
   $s = [System.IO.File]::ReadAllText($p, $utf8)
   $s = $s -replace '<script src="data/cloud_config\.js"></script>\s*', ''
   $s = $s -replace '<script src="data/cloud\.js"></script>\s*', ''
+  # Rankings need the cloud; remove their entry points in the offline build.
+  $s = $s -replace '<span class="rank-link"[^>]*>.*?</span>\s*', ''
   $s = $s -replace 'href="profile\.html"', 'href="index.html"'
   $s = $s -replace 'href="profile\.html#history"', 'href="index.html"'
   if ($f -eq "index.html") {

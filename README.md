@@ -21,6 +21,7 @@ guess.html          单人 / 每日挑战 / 通用答题页
 duo.html            双人同屏（血量、结算树、大图）
 online.html         在线匹配（大厅 + 对局）
 party.html          派对（邀请好友对战的大厅）
+ranking.html        排行榜（每日 / 积分 / 爬塔）
 tower.html          无限挑战（爬塔、护盾、技能与层数奖励）
 gacha.html          抽卡（生态币、整卡金光）
 codex.html          图鉴（等级、边框、解锁进度）
@@ -33,6 +34,7 @@ supabase/
   schema.sql        云存档 + 用户表 + 生态币 RPC
   online.sql        在线匹配表与 RPC
   party.sql         派对邀请房间表与 RPC
+  rankings.sql      全服积分榜 + 爬塔最高层榜
 
 data/
   tree.js           游戏用分类树 + 物种（构建产物）
