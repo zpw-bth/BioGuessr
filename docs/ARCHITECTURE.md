@@ -90,6 +90,15 @@ score  = round(base * timeFactor * multiplier)
 - 双倍生态币：`multiplier` / 服务端奖励规则，困难模式翻倍。
 - 在线对局以服务端 `submit_guess` 为准，客户端分数仅展示。
 
+## 共享选择器
+
+`assets/css/selector.css` + `data/selector.js` 提供 `BioSelector.create(root, opts)`。
+
+- 统一面包屑、搜索、排序、物种输入、确定按钮。
+- 负责树导航、搜索、`CHILDREN` 构建和根节点 `parent=null` 的处理。
+- 爬塔已使用；其他模式的历史选择器样式以同一套 CSS 为基准，后续可逐步迁移。
+- 注意：迁移时不要同时保留旧的 `.selector/.crumb/.options` 内联样式，否则会互相覆盖。
+
 ## 当前难度入口
 
 `index.html` 使用全局难度开关：

@@ -1,0 +1,71 @@
+/* Shared taxonomy selector. Used by tower.html; safe to reuse in other modes. */
+.biosel {
+  background: #fff;
+  border: 2.5px solid #16160f;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.biosel-crumb {
+  padding: 10px 12px;
+  border-bottom: 2px solid #16160f;
+  font-size: 12px;
+  color: #6f6d63;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.biosel-crumb button {
+  border: 0; background: none; padding: 0; color: #6f6d63;
+  font-family: inherit; font-size: 12px; cursor: pointer;
+}
+.biosel-crumb button.current { color: #16160f; font-weight: 800; }
+.biosel-search { padding: 8px 10px 0; }
+.biosel-search input {
+  width: 100%; padding: 8px 10px;
+  border: 2px solid #16160f; border-radius: 8px;
+  font-family: inherit; font-size: 13px; background: #fff; color: #16160f;
+}
+.biosel-search input::placeholder { color: #a9a698; }
+.biosel-sort { display: flex; gap: 6px; padding: 6px 10px 0; }
+.biosel-sort button {
+  border: 1.5px solid #d8d4c8; background: #fff; color: #6f6d63;
+  border-radius: 999px; padding: 3px 9px;
+  font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.biosel-sort button.active { border-color: #16160f; background: #16160f; color: #f4f2ec; }
+.biosel-options {
+  list-style: none; margin: 0; padding: 6px;
+  max-height: 46vh; overflow-y: auto;
+}
+.biosel-option {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  border: 1.5px solid transparent; background: none; border-radius: 8px;
+  padding: 8px 10px; font-family: inherit; font-size: 14px; color: #16160f;
+  cursor: pointer; text-align: left;
+}
+.biosel-option:hover { background: #f6f3ea; border-color: #dcd8cc; }
+.biosel-option small { color: #6f6d63; font-size: 10.5px; flex: none; }
+.biosel-option.empty { color: #6f6d63; cursor: default; background: none; }
+.biosel-species { padding: 8px 10px 0; }
+.biosel-species input {
+  width: 100%; padding: 9px 10px;
+  border: 2px solid #16160f; border-radius: 8px;
+  font-family: inherit; font-size: 13px; background: #fff; color: #16160f;
+}
+.biosel-foot { padding: 10px; border-top: 2px solid #16160f; margin-top: 8px; }
+.biosel-submit {
+  width: 100%; border: 2px solid #16160f; border-radius: 8px;
+  background: #16160f; color: #f4f2ec; padding: 9px 12px;
+  font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.biosel-submit:disabled { opacity: .4; cursor: not-allowed; }
+.biosel.simple .biosel-crumb,
+.biosel.simple .biosel-search,
+.biosel.simple .biosel-sort,
+.biosel.simple .biosel-species,
+.biosel.simple .biosel-foot { display: none; }
+.biosel.simple .biosel-options { padding: 10px; }
+.biosel-choice { min-height: 44px; }

@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="stylesheet" href="assets/css/protected.css">
 <link rel="stylesheet" href="assets/css/extinct-encounter.css">
+<link rel="stylesheet" href="assets/css/selector.css">
 <style>
   :root {
     --bg: #f4f2ec; --paper: #fff; --ink: #16160f; --muted: #6f6d63;
@@ -35,7 +36,7 @@
   .stat strong { font-size: 19px; color: var(--ink); margin-left: 5px; font-variant-numeric: tabular-nums; }
   .stat.hot strong { color: var(--red); }
 
-  .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr) 112px; gap: 16px; align-items: start; }
+  .layout { display: grid; grid-template-columns: 360px minmax(0, 1fr) 112px; gap: 16px; align-items: start; }
   .panel { background: var(--paper); border: 2.5px solid var(--line); border-radius: var(--radius); }
   .left { display: flex; flex-direction: column; gap: 12px; overflow: visible; background: none; border: 0; border-radius: 0; }
   .hpbox { padding: 12px 13px 10px; background: var(--paper); border: 2.5px solid var(--line); border-radius: var(--radius); }
@@ -169,21 +170,7 @@
           <span class="hp-text" id="hpText">1500</span>
         </div>
       </div>
-      <div class="selector">
-        <div class="crumb" id="crumb"></div>
-        <div class="search-wrap"><input class="search" id="search" placeholder="搜索分类或物种…" autocomplete="off"></div>
-        <div class="sort-row">
-          <button class="sort-btn active" type="button" data-sort="initial">首字母</button>
-          <button class="sort-btn" type="button" data-sort="obs">观测数</button>
-        </div>
-        <ul class="opts" id="opts"></ul>
-        <div class="sel-species" id="spWrap" hidden>
-          <input id="spInput" placeholder="种名（可选，命中 +200）" autocomplete="off">
-        </div>
-        <div class="sel-foot">
-          <button class="btn" id="submitBtn" type="button">确定</button>
-        </div>
-      </div>
+      <div id="towerSelector"></div>
     </aside>
 
     <section class="center">
@@ -266,6 +253,7 @@
 <script src="data/codex.js"></script>
 <script src="data/protected.js"></script>
 <script src="data/name_sort.js"></script>
+<script src="data/selector.js"></script>
 <script src="data/extinct_effect.js"></script>
 <script>
 (function () {
@@ -312,12 +300,6 @@
     shieldFill: document.getElementById('shieldFill'),
     hpText: document.getElementById('hpText'),
     hpSub: document.getElementById('hpSub'),
-    crumb: document.getElementById('crumb'),
-    search: document.getElementById('search'),
-    opts: document.getElementById('opts'),
-    spWrap: document.getElementById('spWrap'),
-    spInput: document.getElementById('spInput'),
-    submitBtn: document.getElementById('submitBtn'),
     stage: document.getElementById('stage'),
     floorTag: document.getElementById('floorTag'),
     credit: document.getElementById('credit'),
@@ -542,54 +524,7 @@
     els.track.innerHTML = html;
     els.track.scrollTop = els.track.scrollHeight;
   }
-  function renderSide() {
-    var path = lineage(S.current);
-    var crumb = '<button data-go="root"' + (S.current === 'root' ? ' class="current"' : '') + '>生物</button>';
-    path.forEach(function (id) {
-      crumb += '<span>›</span><button data-go="' + id + '"' +
-        (id === S.current ? ' class="current"' : '') + '>' + esc(TREE[id].name) + '</button>';
-    });
-    els.crumb.innerHTML = crumb;
-    var kids = (CHILDREN[S.current] || []).slice();
-    if (S.sortMode === 'obs') {
-      kids.sort(function (a, b) {
-        return (TREE[b].obs || 0) - (TREE[a].obs || 0) ||
-          window.BioNameSort.compare(TREE[a].name, TREE[b].name);
-      });
-    } else {
-      kids.sort(function (a, b) {
-        return window.BioNameSort.compare(TREE[a].name, TREE[b].name);
-      });
-    }
-    if (S.search.trim()) {
-      var q = S.search.trim().toLowerCase(), hits = [];
-      Object.keys(TREE).forEach(function (id) {
-        if (TREE[id].name && TREE[id].name.toLowerCase().indexOf(q) !== -1) hits.push({ kind: 'taxon', id: id });
-      });
-      SPECIES.forEach(function (sp) {
-        if ((sp.name || '').toLowerCase().indexOf(q) !== -1 || (sp.sci || '').toLowerCase().indexOf(q) !== -1) {
-          hits.push({ kind: 'species', sp: sp });
-        }
-      });
-      kids = [];
-      els.opts.innerHTML = hits.slice(0, 40).map(function (h) {
-        if (h.kind === 'species') {
-          return '<li><button class="opt" data-species="' + h.sp.id + '"><span>' + esc(h.sp.name) +
-            '</span><small>种</small></button></li>';
-        }
-        return '<li><button class="opt" data-id="' + h.id + '"><span>' + esc(TREE[h.id].name) +
-          '</span><small>' + esc(TREE[h.id].rank) + '</small></button></li>';
-      }).join('') || '<li class="opt empty">没有匹配</li>';
-    } else {
-      els.opts.innerHTML = kids.map(function (id) {
-        return '<li><button class="opt" data-id="' + id + '"><span>' + esc(TREE[id].name) +
-          '</span><small>' + esc(TREE[id].rank) + '</small></button></li>';
-      }).join('') || '<li class="opt empty">已到最低层级，可填写种名</li>';
-    }
-    els.spWrap.hidden = S.current === 'root' || TREE[S.current].rank !== '属';
-    els.spInput.value = S.speciesGuess;
-  }
-  function renderAll() { renderHp(); renderStats(); renderTrack(); renderSide(); }
+  function renderAll() { renderHp(); renderStats(); renderTrack(); }
 
   function useHint(kind) {
     if (!S.answer || S.hints[kind] <= 0 || S.busy) return;
@@ -612,7 +547,7 @@
     S.search = '';
     S.speciesGuess = '';
     S.busy = false;
-    els.search.value = '';
+    if (selectorUI) selectorUI.reset();
     els.hintText.textContent = '';
     els.resultOverlay.classList.remove('open');
     els.skillOverlay.classList.remove('open');
@@ -843,49 +778,21 @@
     }
   }
 
-  els.crumb.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-go]');
-    if (!b) return;
-    S.current = b.getAttribute('data-go');
-    S.search = '';
-    els.search.value = '';
-    S.speciesGuess = '';
-    renderSide();
-  });
-  els.opts.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-id],[data-species]');
-    if (!b) return;
-    var sid = b.getAttribute('data-species');
-    if (sid) {
-      var sp = SPECIES.filter(function (x) { return x.id === sid; })[0];
-      if (!sp) return;
-      S.current = sp.genus;
-      S.speciesGuess = sp.name;
-      S.search = '';
-      els.search.value = '';
-      renderSide();
-      return;
+  var selectorUI = window.BioSelector.create(document.getElementById('towerSelector'), {
+    tree: TREE,
+    species: SPECIES,
+    submitText: '确定',
+    onChange: function (sel) {
+      S.current = sel.id;
+      S.speciesGuess = sel.species;
+    },
+    onSubmit: function (sel) {
+      S.current = sel.id;
+      S.speciesGuess = sel.species;
+      submitGuess();
     }
-    S.current = b.getAttribute('data-id');
-    S.index = 0;
-    S.speciesGuess = '';
-    S.search = '';
-    els.search.value = '';
-    renderSide();
   });
-  els.search.addEventListener('input', function () { S.search = this.value; renderSide(); });
-  document.querySelectorAll('.sort-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      S.sortMode = btn.getAttribute('data-sort') === 'obs' ? 'obs' : 'initial';
-      document.querySelectorAll('.sort-btn').forEach(function (b) {
-        b.classList.toggle('active', b === btn);
-      });
-      renderSide();
-    });
-  });
-  els.spInput.addEventListener('input', function () { S.speciesGuess = this.value; });
-  els.spInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitGuess(); } });
-  els.submitBtn.addEventListener('click', submitGuess);
+
   els.hintOrderBtn.addEventListener('click', function () { useHint('order'); });
   els.hintClassBtn.addEventListener('click', function () { useHint('class'); });
   els.continueBtn.addEventListener('click', function () {
@@ -912,7 +819,8 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !els.resultOverlay.classList.contains('open') &&
-        !els.skillOverlay.classList.contains('open') && document.activeElement !== els.spInput) {
+        !els.skillOverlay.classList.contains('open') &&
+        !(document.activeElement && document.activeElement.tagName === 'INPUT')) {
       e.preventDefault(); submitGuess();
     }
   });
