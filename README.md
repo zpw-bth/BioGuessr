@@ -4,6 +4,20 @@
 
 纯静态页面，无需自建服务器；账号、云存档和在线匹配走 Supabase（REST + RPC），游戏数据也可以只存浏览器 localStorage。
 
+## 项目文档
+
+后续维护 / Agent 请先读：
+
+- [docs/README.md](docs/README.md) — 文档索引与当前规模
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 页面与数据流
+- [docs/VARIABLES.md](docs/VARIABLES.md) — 全局对象 / localStorage / SQL
+- [docs/GAMEPLAY.md](docs/GAMEPLAY.md) — 计分、抽卡、爬塔数值
+- [docs/DATA_AND_STORAGE.md](docs/DATA_AND_STORAGE.md) — 数据结构与云同步
+- [docs/BUILD_AND_ASSETS.md](docs/BUILD_AND_ASSETS.md) — 构建、图片授权、发布
+- [docs/DECISIONS.md](docs/DECISIONS.md) — 已定设计决策与坑
+- [docs/SESSION_LOG.md](docs/SESSION_LOG.md) — 日期归档
+- [AGENTS.md](AGENTS.md) — Agent 工作指南
+
 ## 快速开始
 
 直接用浏览器打开 `index.html` 即可。如果浏览器限制本地文件，也可以起一个静态服务器：
