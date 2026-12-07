@@ -476,8 +476,8 @@
     els.credit = document.getElementById('credit');
     var img = document.createElement('img');
     img.alt = '待识别物种';
-    img.src = S.answer.img;
     img.onload = function () { els.stage.querySelector('.fallback') && els.stage.querySelector('.fallback').remove(); };
+    img.src = S.answer.img;
     els.stage.insertBefore(img, els.stage.firstChild);
     els.credit.textContent = S.answer.credit || '';
     if (window.BioProtected) window.BioProtected.applyStage(els.stage, S.answer.sci);
