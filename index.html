@@ -206,17 +206,14 @@
     top: 12px;
     right: 14px;
     z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 3px;
     cursor: pointer;
     user-select: none;
   }
   .diff-switch .switch-track {
     position: relative;
-    width: 48px;
-    height: 25px;
+    display: block;
+    width: 76px;
+    height: 28px;
     border: 2px solid #25251c;
     border-radius: 999px;
     background: #3a7d5c;
@@ -226,42 +223,44 @@
     position: absolute;
     top: 2px;
     left: 2px;
-    width: 17px;
-    height: 17px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 1px 3px rgba(0,0,0,.35);
     transition: left .18s ease;
   }
   .diff-switch[data-mode="hard"] .switch-track { background: #a84545; }
-  .diff-switch[data-mode="hard"] .switch-knob { left: 25px; }
+  .diff-switch[data-mode="hard"] .switch-knob { left: 50px; }
   .diff-switch .switch-label {
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    transform: translateY(-50%);
     font-size: 9.5px;
     line-height: 1;
     font-weight: 900;
     letter-spacing: .5px;
-    color: #2f6b4a;
-    background: #e9f4ec;
-    border: 1px solid #a9cbb5;
-    border-radius: 4px;
-    padding: 2px 5px;
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0,0,0,.25);
+    pointer-events: none;
   }
-  .diff-switch[data-mode="hard"] .switch-label { color: #8f3733; background: #fbeceb; border-color: #d3aaa6; }
+  .diff-switch[data-mode="hard"] .switch-label { left: 7px; right: auto; }
   .diff-coin {
     position: absolute;
-    top: 58px;
+    top: 48px;
     right: 14px;
     z-index: 3;
     font-size: 9px;
     font-weight: 800;
-    color: #8f3733;
-    background: #fbeceb;
-    border: 1px solid #d3aaa6;
+    color: #fff;
+    background: #3a7d5c;
+    border: 1px solid #2c6247;
     border-radius: 4px;
     padding: 2px 5px;
     pointer-events: none;
   }
-  .menu-card:hover .diff-coin { background: #fff4f2; }
+  .menu-card:hover .diff-coin { background: #2c6247; }
 
   /* 全服排名入口：蓝框位置 */
   .rank-link {
@@ -269,16 +268,17 @@
     right: 14px;
     bottom: 13px;
     z-index: 3;
-    font-size: 10px;
-    font-weight: 800;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
     color: #1f6f9f;
     background: #eef7fc;
     border: 1.5px solid #63a9d1;
-    border-radius: 4px;
-    padding: 2px 6px;
+    border-radius: 7px;
     cursor: pointer;
-    white-space: nowrap;
   }
+  .rank-link svg { width: 16px; height: 16px; display: block; }
   .rank-link:hover { background: #dff0fa; }
   .menu-card:hover .rank-link { background: #fff; color: #1f6f9f; }
 
@@ -412,7 +412,7 @@
           </svg>
         </span>
         <span class="card-title">每日挑战</span>
-        <span class="rank-link" data-rank="daily">每日排名</span>
+        <span class="rank-link" data-rank="daily" title="每日挑战排名" aria-label="每日挑战排名"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v3.5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5v2.8A3.2 3.2 0 0 0 8.2 11M16 5h3v2.8A3.2 3.2 0 0 1 15.8 11"/><path d="M12 11.5V16M8.5 20h7M10 16h4v4h-4z"/></svg></span>
       </button>
 
       <button class="menu-card" data-action="online">
@@ -425,12 +425,11 @@
           </svg>
         </span>
         <span class="diff-switch" tabindex="0" data-diff-switch="online" data-mode="hard" role="switch" aria-checked="true">
-          <span class="switch-track"><span class="switch-knob"></span></span>
-          <span class="switch-label">困难</span>
+          <span class="switch-track"><span class="switch-label">困难</span><span class="switch-knob"></span></span>
         </span>
         <span class="diff-coin" data-diff-coin hidden>双倍生态币</span>
         <span class="card-title">在线匹配</span>
-        <span class="rank-link" data-rank="elo">全服积分</span>
+        <span class="rank-link" data-rank="elo" title="全服积分排名" aria-label="全服积分排名"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v3.5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5v2.8A3.2 3.2 0 0 0 8.2 11M16 5h3v2.8A3.2 3.2 0 0 1 15.8 11"/><path d="M12 11.5V16M8.5 20h7M10 16h4v4h-4z"/></svg></span>
       </button>
 
       <button class="menu-card" data-action="party">
@@ -454,8 +453,7 @@
           </svg>
         </span>
         <span class="diff-switch" tabindex="0" data-diff-switch="single" data-mode="hard" role="switch" aria-checked="true">
-          <span class="switch-track"><span class="switch-knob"></span></span>
-          <span class="switch-label">困难</span>
+          <span class="switch-track"><span class="switch-label">困难</span><span class="switch-knob"></span></span>
         </span>
         <span class="diff-coin" data-diff-coin hidden>双倍生态币</span>
         <span class="card-title">单人模式</span>
@@ -469,7 +467,7 @@
           </svg>
         </span>
         <span class="card-title">无限挑战</span>
-        <span class="rank-link" data-rank="tower">爬塔排名</span>
+        <span class="rank-link" data-rank="tower" title="爬塔排名" aria-label="爬塔排名"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v3.5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5v2.8A3.2 3.2 0 0 0 8.2 11M16 5h3v2.8A3.2 3.2 0 0 1 15.8 11"/><path d="M12 11.5V16M8.5 20h7M10 16h4v4h-4z"/></svg></span>
       </button>
 
       <button class="menu-card" data-action="duo">
@@ -482,8 +480,7 @@
           </svg>
         </span>
         <span class="diff-switch" tabindex="0" data-diff-switch="duo" data-mode="hard" role="switch" aria-checked="true">
-          <span class="switch-track"><span class="switch-knob"></span></span>
-          <span class="switch-label">困难</span>
+          <span class="switch-track"><span class="switch-label">困难</span><span class="switch-knob"></span></span>
         </span>
         <span class="diff-coin" data-diff-coin hidden>双倍生态币</span>
         <span class="card-title">双人同屏</span>
