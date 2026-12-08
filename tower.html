@@ -393,6 +393,10 @@ body.tower-gray .app, body.tower-gray .run-summary {
         result: S.result ? {
           score: S.result.score, threshold: S.result.threshold, damage: S.result.damage,
           hpLoss: S.result.hpLoss || 0,
+          extraRaw: S.result.extraRaw || 0,
+          extraApplied: S.result.extraApplied || 0,
+          extraKind: S.result.extraKind || '',
+          damageCoeff: S.result.damageCoeff || 1,
           speciesHit: S.result.speciesHit, shared: S.result.shared
         } : null,
         bonusFor: S.bonusFor,
@@ -648,15 +652,23 @@ body.tower-gray .app, body.tower-gray .run-summary {
     var threshold = thresholdFor(S.floor);
     var orderHit = shared >= 4;
     var familyHit = shared >= 5;
-    var damage = Math.max(0, threshold - score);
+    var baseDamage = Math.max(0, threshold - score);
+    var extraRaw = 0;
+    var extraKind = '';
     if (S.floor < 100) {
-      if (S.floor % 10 === 0) {
-        if (!familyHit) damage += 100;
-      } else if (S.floor % 5 === 0) {
-        if (!orderHit) damage += 75;
+      if (S.floor % 10 === 0 && !familyHit) {
+        extraRaw = 100;
+        extraKind = 'ten';
+      } else if (S.floor % 5 === 0 && !orderHit) {
+        extraRaw = 75;
+        extraKind = 'five';
       }
     }
-    damage = Math.round(damage * coeff());
+    var damageCoeff = coeff();
+    var damage = Math.round((baseDamage + extraRaw) * damageCoeff);
+    var extraApplied = extraRaw
+      ? damage - Math.round(baseDamage * damageCoeff)
+      : 0;
     if (speciesHit) {
       // Only an exact species-name hit reduces the damage coefficient.
       var heal = score > threshold ? Math.round((score - threshold) * 0.2) : 0;
@@ -681,7 +693,9 @@ body.tower-gray .app, body.tower-gray .run-summary {
     }
 
     S.result = { sp: sp, score: score, threshold: threshold, damage: damage,
-                 hpLoss: hpLoss, speciesHit: speciesHit, shared: shared, guessId: S.current };
+                 hpLoss: hpLoss, extraRaw: extraRaw, extraApplied: extraApplied,
+                 extraKind: extraKind, damageCoeff: damageCoeff,
+                 speciesHit: speciesHit, shared: shared, guessId: S.current };
     S.busy = false;
     S.over = S.hp <= 0;
     renderHp();
@@ -699,9 +713,18 @@ body.tower-gray .app, body.tower-gray .run-summary {
     els.resScore.textContent = r.score;
     els.resThreshold.textContent = r.threshold;
     els.resDamage.textContent = r.damage;
+    var notes = [];
     if (r.hpLoss > 0) {
+      notes.push('未达目标：直接损失 ' + r.hpLoss + ' 生命（不经过护盾）');
+    }
+    if (r.extraApplied > 0) {
+      var kindText = r.extraKind === 'ten' ? '整十层未命中科级' : '整五层未命中目级';
+      notes.push(kindText + '：额外扣分 ' + r.extraRaw + ' × 系数 ' +
+        Number(r.damageCoeff || 1).toFixed(2) + ' = ' + r.extraApplied);
+    }
+    if (notes.length) {
       els.resNote.hidden = false;
-      els.resNote.textContent = '未达目标：直接损失 ' + r.hpLoss + ' 生命（不经过护盾）';
+      els.resNote.textContent = notes.join('；');
     } else {
       els.resNote.hidden = true;
       els.resNote.textContent = '';
@@ -871,6 +894,10 @@ body.tower-gray .app, body.tower-gray .run-summary {
     S.result = d.result ? {
       sp: sp, score: Number(d.result.score) || 0, threshold: Number(d.result.threshold) || 0,
       damage: Number(d.result.damage) || 0, hpLoss: Number(d.result.hpLoss) || 0,
+      extraRaw: Number(d.result.extraRaw) || 0,
+      extraApplied: Number(d.result.extraApplied) || 0,
+      extraKind: d.result.extraKind || '',
+      damageCoeff: Number(d.result.damageCoeff) || 1,
       speciesHit: !!d.result.speciesHit,
       shared: Number(d.result.shared) || 0, guessId: d.guessId || 'root'
     } : null;
