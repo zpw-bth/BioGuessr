@@ -10,6 +10,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOWED = {"cc0", "cc-by", "cc-by-sa", "pd", "public domain"}
+CJK = re.compile(r"[\u3400-\u9fff]")
 
 
 def load_js(prefix, name):
@@ -63,11 +64,16 @@ def main():
             if lic not in ALLOWED:
                 problems.append(f"bad license {sid}: {lic}")
 
+    no_chinese = [s for s in species if not CJK.search((s.get("name") or "").strip())]
+    for sp in no_chinese[:30]:
+        problems.append(f"species without Chinese name: {sp.get('id')} / {sp.get('sci')}")
+
     print(f"tree nodes: {len(tree)}")
     print(f"species:    {len(species)}")
     print(f"codex:      {sum(cat_counts.values())} {cat_counts}")
     print(f"protected:  {len(protected & set(by_sci))} / {len(protected)}")
     print(f"non-protected species: {len(species) - len(protected & set(by_sci))}")
+    print(f"non-Chinese names: {len(no_chinese)}")
     print(f"problems:   {len(problems)}")
     for p in problems[:30]:
         print("  -", p)

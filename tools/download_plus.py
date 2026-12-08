@@ -379,6 +379,11 @@ def main():
             sci = taxon["name"].strip()
             key = sci.lower()
             name = (taxon.get("preferred_common_name") or sci).strip()
+            if not build_tree.has_chinese_name({"name": name}):
+                state["failed"][key] = {"reason": "no-chinese-name", "ts": int(time.time())}
+                log("    ! no Chinese name, skipped")
+                skipped += 1
+                continue
             sid = unique_id(slugify(sci), used_ids)
             log(f"  - {name} ({sci})  obs={taxon.get('observations_count')}")
 

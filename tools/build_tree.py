@@ -374,13 +374,12 @@ def main():
     ap.add_argument("--backbone", default="", help="taxonomy.json (default: data/taxonomy.json)")
     ap.add_argument("--delay", type=float, default=1.2)
     ap.add_argument("--full", action="store_true", help="rebuild from the backbone instead of updating the existing tree")
-    ap.add_argument("--allow-latin", action="store_true", help="keep species without a Chinese name")
     args = ap.parse_args()
 
     backbone = _abs(args.backbone) if args.backbone else None
     data = build(_abs(args.species), _abs(args.images), _abs(args.out),
                  args.img_prefix, args.delay, backbone, incremental=not args.full,
-                 chinese_only=not args.allow_latin)
+                 chinese_only=True)
     if not data["species"]:
         log("!! no species were built")
         return 1

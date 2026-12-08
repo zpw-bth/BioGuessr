@@ -332,6 +332,6 @@ python tools/sync_tree_images.py
 
 ## 题库与保护物种
 
-- 游戏题库默认只保留有中文名的物种；	ools/build_tree.py 默认跳过无中文名条目，可用 --allow-latin 关闭过滤。
+- 游戏题库默认只保留有中文名的物种；`tools/build_tree.py` 与 `download_plus.py` 都会跳过无中文名条目。
 - 图鉴二级保护动物/植物各 40 种，全部已进入匹配题库。
 - 图鉴另有 10 种知名 IUCN 灭绝物种（渡渡鸟、旅鸽、大海雀、袋狼等），全部进入匹配题库。

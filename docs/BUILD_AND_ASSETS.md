@@ -38,7 +38,7 @@ python tools/build_tree.py            # 增量
 python tools/build_tree.py --full     # 全量重建
 ```
 
-- 默认跳过没有中文名的物种。
+- 没有中文名的物种会被构建和下载脚本直接跳过（不再提供 `--allow-latin` 开关）。
 - 读取 `data/species.json`、`assets/images/manifest.json`。
 - 输出 `data/tree.js`。
 - 已有树节点会保留。
