@@ -262,6 +262,28 @@
   }
   .menu-card:hover .diff-coin { background: #2c6247; }
 
+  /* 爬塔规则入口：放在难度开关相同的位置 */
+  .rule-link {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 3;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .rule-link:hover { background: var(--ink); color: #f4f2ec; }
+  .rule-link svg { width: 16px; height: 16px; display: block; }
+
   /* 全服排名入口：蓝框位置 */
   .rank-link {
     position: absolute;
@@ -354,6 +376,30 @@
   .diff-cancel {
     width: 100%; border: 0; background: none; padding: 9px; font-family: inherit;
     font-size: 13px; color: var(--muted); cursor: pointer;
+  }
+
+  .rules-modal {
+    position: fixed; inset: 0; z-index: 130; display: grid; place-items: center;
+    background: rgba(12,12,9,.72); padding: 20px;
+  }
+  .rules-modal[hidden] { display: none; }
+  .rules-card {
+    width: min(640px, 100%); max-height: 86vh; overflow-y: auto;
+    background: #fbfaf6; border: 2.5px solid var(--line); border-radius: 18px;
+    padding: 24px 26px;
+  }
+  .rules-kicker { margin: 0 0 4px; font-size: 10px; letter-spacing: 3px; font-weight: 800; color: var(--muted); }
+  .rules-card h2 { margin: 0 0 14px; font-size: 27px; }
+  .rules-card h3 { margin: 18px 0 7px; font-size: 15px; }
+  .rules-card p, .rules-card li { font-size: 13px; line-height: 1.8; color: #3d3b34; }
+  .rules-card p { margin: 0 0 6px; }
+  .rules-card ul { margin: 0; padding-left: 20px; }
+  .rules-card li { margin-bottom: 3px; }
+  .rules-card strong { color: var(--ink); }
+  .rules-close {
+    width: 100%; margin-top: 20px; border: 2px solid var(--line); border-radius: 9px;
+    background: var(--ink); color: #f4f2ec; padding: 11px;
+    font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
   }
 
   /* ---------- 响应式 ---------- */
@@ -467,6 +513,7 @@
           </svg>
         </span>
         <span class="card-title">无限挑战</span>
+        <span class="rule-link" data-tower-rules title="无限挑战规则" aria-label="无限挑战规则"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 11h6M9 14h4"/></svg></span>
         <span class="rank-link" data-rank="tower" title="爬塔排名" aria-label="爬塔排名"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v3.5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5v2.8A3.2 3.2 0 0 0 8.2 11M16 5h3v2.8A3.2 3.2 0 0 1 15.8 11"/><path d="M12 11.5V16M8.5 20h7M10 16h4v4h-4z"/></svg></span>
       </button>
 
@@ -516,6 +563,38 @@
         <span>分类树逐级选择</span>
       </button>
       <button class="diff-cancel" id="diffCancel">取消</button>
+    </div>
+  </div>
+
+  <div class="rules-modal" id="towerRules" hidden>
+    <div class="rules-card">
+      <p class="rules-kicker">MODE GUIDE</p>
+      <h2>无限挑战 · 爬塔规则</h2>
+
+      <h3>基本玩法</h3>
+      <ul>
+        <li>初始 <strong>1500 生命</strong>，每层识别一个物种，生命耗尽时结束。</li>
+        <li>每层有一个<strong>目标分数</strong>。得分低于目标时，差值转化为伤害。</li>
+        <li>护盾优先吸收伤害，护盾为银灰色；生命与护盾会压缩进同一条血条。</li>
+        <li>得分随时间衰减：25 秒内全额，60 秒后为 50%。</li>
+        <li>命中种名额外 <strong>+200 分</strong>，恢复溢出目标分数部分的 20% 生命，并让伤害系数 -0.05（最低 0.5）。</li>
+        <li>每层通过后获得生态币：<strong>10 + 5 × ⌊层数 / 10⌋</strong>；整五层额外 +50。</li>
+        <li>整五、整十层从保护图鉴抽取；整十层通过后 90% 获得该物种碎片，10% 获得整卡。</li>
+      </ul>
+
+      <h3>随层数变化</h3>
+      <ul>
+        <li><strong>第 1–50 层：</strong>目标分数从 250 线性增长到 650。</li>
+        <li><strong>第 51 层起：</strong>目标分数固定 650；伤害系数从 1.05 开始，每层 +0.05。</li>
+        <li><strong>第 50 层起：</strong>屏幕边缘出现红色暗角，随层数增强。</li>
+        <li><strong>第 75 层起：</strong>非整五层不再出现保护图鉴物种；技能池加入生命上限类技能（+400 / +200 / +100）。</li>
+        <li><strong>第 100 层起：</strong>红色暗角变为灰度画面 + 白色暗角；整五/整十未达目标不再额外扣 75/100，而是直接损失当前生命的 1/4（整十为 1/2），不经过护盾。</li>
+      </ul>
+
+      <h3>奖励层</h3>
+      <p>通过整五/整十层后进入 <strong>x.5</strong> 奖励层，从三个技能中选择一个：护盾、生态币、目级/纲级提示卡；75 层后还会出现生命上限技能。每种技能类别出现概率相同，卡片上显示的是该类别内部的等级概率。</p>
+
+      <button class="rules-close" id="rulesClose" type="button">知道了</button>
     </div>
   </div>
 
@@ -644,6 +723,28 @@
           var type = el.getAttribute('data-rank');
           location.href = 'ranking.html?type=' + encodeURIComponent(type);
         });
+      });
+
+      var rulesModal = document.getElementById('towerRules');
+      function openRules(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        if (rulesModal) rulesModal.hidden = false;
+      }
+      function closeRules() {
+        if (rulesModal) rulesModal.hidden = true;
+      }
+      document.querySelectorAll('[data-tower-rules]').forEach(function (el) {
+        el.addEventListener('click', openRules);
+      });
+      var rulesClose = document.getElementById('rulesClose');
+      if (rulesClose) rulesClose.addEventListener('click', closeRules);
+      if (rulesModal) {
+        rulesModal.addEventListener('click', function (e) {
+          if (e.target === rulesModal) closeRules();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && rulesModal && !rulesModal.hidden) closeRules();
       });
       applyDiffUI();
 

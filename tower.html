@@ -169,7 +169,7 @@ body.tower-gray .app, body.tower-gray .run-summary {
     <a class="back" href="index.html">← 返回</a>
     <div class="topstats">
       <span class="stat">层数<strong id="floorStat">1</strong></span>
-      <span class="stat">阈值<strong id="thresholdStat">250</strong></span>
+      <span class="stat">目标分数<strong id="thresholdStat">250</strong></span>
       <span class="stat hot">伤害系数<strong id="coeffStat">×1.00</strong></span>
     </div>
   </header>
@@ -235,7 +235,7 @@ body.tower-gray .app, body.tower-gray .run-summary {
     <div class="result-tree" id="resTree"></div>
     <div class="score-row">
       <div class="score-box"><span>本题得分</span><strong id="resScore">0</strong></div>
-      <div class="score-box"><span>本层阈值</span><strong id="resThreshold">0</strong></div>
+      <div class="score-box"><span>目标分数</span><strong id="resThreshold">0</strong></div>
       <div class="score-box hurt"><span>受到伤害</span><strong id="resDamage">0</strong></div>
     </div>
     <p class="result-line" id="resNote" hidden></p>
@@ -771,15 +771,11 @@ body.tower-gray .app, body.tower-gray .run-summary {
       };
     }
 
-    var roll = Math.random();
-    if (S.floor >= 75) {
-      if (roll < 0.25) return maxHpSkill();
-      if (roll < 0.55) return shieldSkill();
-      if (roll < 0.80) return coinSkill();
-      return hintSkill();
-    }
-    if (roll < 0.45) return shieldSkill();
-    if (roll < 0.75) return coinSkill();
+    var kinds = S.floor >= 75 ? ['hp', 'shield', 'coin', 'hint'] : ['shield', 'coin', 'hint'];
+    var kind = kinds[Math.floor(Math.random() * kinds.length)];
+    if (kind === 'hp') return maxHpSkill();
+    if (kind === 'shield') return shieldSkill();
+    if (kind === 'coin') return coinSkill();
     return hintSkill();
   }
 

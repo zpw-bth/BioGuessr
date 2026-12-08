@@ -61,7 +61,7 @@
   // 给图片框加上与卡牌一致的分级发光。
   function applyStage(stageEl, sci) {
     if (!stageEl) return null;
-    stageEl.classList.remove('is-protected', 'tier1', 'tier2');
+    stageEl.classList.remove('is-protected', 'tier1', 'tier2', 'tier3', 'tier4');
     var card = cardFor(sci);
     if (card) stageEl.classList.add('is-protected', 'tier' + card.tier);
     return card;
