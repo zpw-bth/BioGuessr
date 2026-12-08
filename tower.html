@@ -658,6 +658,7 @@ body.tower-gray .app, body.tower-gray .run-summary {
     }
     damage = Math.round(damage * coeff());
     if (speciesHit) {
+      // Only an exact species-name hit reduces the damage coefficient.
       var heal = score > threshold ? Math.round((score - threshold) * 0.2) : 0;
       S.hp = Math.min(S.maxHp, S.hp + heal);
       S.hitReductions = Math.min(99, S.hitReductions + 1);
@@ -731,7 +732,7 @@ body.tower-gray .app, body.tower-gray .run-summary {
     }
   }
 
-  function makeSkill() {
+  function makeSkill(kind) {
     function shieldSkill() {
       var p = Math.random();
       var pct = p < 0.01 ? 200 : p < 0.10 ? 50 : p < 0.40 ? 30 : 10;
@@ -771,8 +772,10 @@ body.tower-gray .app, body.tower-gray .run-summary {
       };
     }
 
-    var kinds = S.floor >= 75 ? ['hp', 'shield', 'coin', 'hint'] : ['shield', 'coin', 'hint'];
-    var kind = kinds[Math.floor(Math.random() * kinds.length)];
+    if (!kind) {
+      var kinds = S.floor >= 75 ? ['hp', 'shield', 'coin', 'hint'] : ['shield', 'coin', 'hint'];
+      kind = kinds[Math.floor(Math.random() * kinds.length)];
+    }
     if (kind === 'hp') return maxHpSkill();
     if (kind === 'shield') return shieldSkill();
     if (kind === 'coin') return coinSkill();
@@ -780,12 +783,12 @@ body.tower-gray .app, body.tower-gray .run-summary {
   }
 
   function showSkills() {
-    var skills = [], seen = {};
-    var guard = 0;
-    while (skills.length < 3 && guard++ < 30) {
-      var s = makeSkill();
-      if (!seen[s.id]) { seen[s.id] = true; skills.push(s); }
+    var kinds = S.floor >= 75 ? ['hp', 'shield', 'coin', 'hint'] : ['shield', 'coin', 'hint'];
+    for (var i = kinds.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t;
     }
+    var skills = kinds.slice(0, 3).map(makeSkill);
     els.skillTitle.textContent = '第 ' + S.bonusFor + '.5 层 · 选择技能';
     els.skillFloor.textContent = S.bonusFor;
     els.skillList.innerHTML = skills.map(function (s, i) {
