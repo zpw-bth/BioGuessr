@@ -548,7 +548,12 @@
                  (params.get('mode') === 'single' ? 'single' : 'multi');
       var DIFF = MODE === 'daily' ? 'hard' :
         (params.get('diff') === 'simple' ? 'simple' : 'hard');
-      var selectorSort = 'initial';
+      var selectorSort = (function () {
+        try {
+          var s = localStorage.getItem('bioguessr_selector_sort');
+          return s === 'obs' || s === 'initial' ? s : 'initial';
+        } catch (e) { return 'initial'; }
+      })();
       var TOTAL_ROUNDS = MODE === 'daily' ? 5 :
         Math.max(1, parseInt(params.get('rounds') || '5', 10) || 5);
       var DAILY_KEY = 'bioguessr_daily_v1';
@@ -1431,10 +1436,14 @@
       els.sortBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           selectorSort = btn.getAttribute('data-sort');
+          try { localStorage.setItem('bioguessr_selector_sort', selectorSort); } catch (e) { /* ignore */ }
           els.searchInput.value = '';
           els.sortBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
           renderSelector();
         });
+      });
+      els.sortBtns.forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-sort') === selectorSort);
       });
 
       els.submit.addEventListener('click', submitGuess);

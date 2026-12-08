@@ -102,6 +102,7 @@ BioProtected.paintAward(el,res) // 结算奖励卡
 | `bioguessr_daily_v1` | 每日挑战状态 | 是 |
 | `bioguessr_tree_ext_v1` | 动态扩展树 | 是 |
 | `bioguessr_difficulty_v1` | `simple` / `hard` | 否（本机偏好） |
+| `bioguessr_selector_sort` | `initial` / `obs` | 否（选择器排序偏好） |
 | `bioguessr_tower_save_v1` | 爬塔暂存档（层数/生命/护盾/奖励/阶段） | 否（本机） |
 
 ## URL 参数

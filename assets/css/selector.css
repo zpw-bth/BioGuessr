@@ -42,13 +42,23 @@
 }
 .biosel-option {
   width: 100%; display: flex; justify-content: space-between; align-items: center;
-  border: 1.5px solid transparent; background: none; border-radius: 8px;
-  padding: 8px 10px; font-family: inherit; font-size: 14px; color: #16160f;
+  border: 1.5px solid #d8d4c7; background: #faf8f2; border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 6px;
+  font-family: inherit; font-size: 15px; font-weight: 800; color: #16160f;
   cursor: pointer; text-align: left;
 }
-.biosel-option:hover { background: #f6f3ea; border-color: #dcd8cc; }
-.biosel-option small { color: #6f6d63; font-size: 10.5px; flex: none; }
-.biosel-option.empty { color: #6f6d63; cursor: default; background: none; }
+.biosel-option:last-child { margin-bottom: 0; }
+.biosel-option:hover { background: #f2eee3; border-color: #c8c2b3; }
+.biosel-option .biosel-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.biosel-option .biosel-meta {
+  color: #6f6d63; font-size: 10.5px; font-weight: 700;
+  flex: none; margin-left: 8px; white-space: nowrap;
+  border: 1px solid #d8d4c7; border-radius: 5px; padding: 2px 5px;
+}
+.biosel-option.empty {
+  color: #6f6d63; cursor: default; background: none; border-color: transparent;
+  justify-content: center; font-weight: 600;
+}
 .biosel-species { padding: 8px 10px 0; }
 .biosel-species input {
   width: 100%; padding: 9px 10px;

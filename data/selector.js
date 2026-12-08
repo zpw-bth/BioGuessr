@@ -23,6 +23,13 @@
     return (children[id || 'root'] || []).slice();
   }
 
+  function formatObs(n) {
+    n = Number(n) || 0;
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'm';
+    if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'k';
+    return String(n);
+  }
+
   function create(root, opts) {
     opts = opts || {};
     var tree = opts.tree || {};
@@ -37,7 +44,13 @@
 
     var state = {
       current: 'root',
-      sort: opts.sort || 'initial',
+      sort: (function () {
+        try {
+          var saved = localStorage.getItem('bioguessr_selector_sort');
+          if (saved === 'obs' || saved === 'initial') return saved;
+        } catch (e) { /* ignore */ }
+        return opts.sort || 'initial';
+      })(),
       search: '',
       speciesGuess: '',
       locked: false
@@ -120,11 +133,13 @@
       el.options.innerHTML = hits.slice(0, 50).map(function (h) {
         if (h.kind === 'species') {
           return '<li><button class="biosel-option" type="button" data-species="' +
-            esc(h.sp.id) + '"><span>' + esc(h.sp.name) + '</span><small>种</small></button></li>';
+            esc(h.sp.id) + '"><span class="biosel-name">' + esc(h.sp.name) +
+            '</span><span class="biosel-meta">种</span></button></li>';
         }
         return '<li><button class="biosel-option" type="button" data-id="' + esc(h.id) +
-          '"><span>' + esc(tree[h.id].name) + '</span><small>' + esc(tree[h.id].rank) +
-          '</small></button></li>';
+          '"><span class="biosel-name">' + esc(tree[h.id].name) +
+          '</span><span class="biosel-meta">' + esc(tree[h.id].rank) +
+          (tree[h.id].obs ? ' · ' + formatObs(tree[h.id].obs) : '') + '</span></button></li>';
       }).join('') || '<li class="biosel-option empty">没有匹配的分类或物种</li>';
     }
 
@@ -132,8 +147,9 @@
       var ids = sortedKids(state.current);
       el.options.innerHTML = ids.map(function (id) {
         return '<li><button class="biosel-option" type="button" data-id="' + esc(id) +
-          '"><span>' + esc(tree[id].name) + '</span><small>' + esc(tree[id].rank) +
-          '</small></button></li>';
+          '"><span class="biosel-name">' + esc(tree[id].name) +
+          '</span><span class="biosel-meta">' + esc(tree[id].rank) +
+          (tree[id].obs ? ' · ' + formatObs(tree[id].obs) : '') + '</span></button></li>';
       }).join('') || '<li class="biosel-option empty">已到最低层级，可填写种名</li>';
     }
 
@@ -195,6 +211,7 @@
       var b = e.target.closest('[data-sort]');
       if (!b || state.locked) return;
       state.sort = b.getAttribute('data-sort') === 'obs' ? 'obs' : 'initial';
+      try { localStorage.setItem('bioguessr_selector_sort', state.sort); } catch (e) { /* ignore */ }
       render();
     });
 

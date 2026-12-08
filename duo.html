@@ -949,7 +949,12 @@
       function newPlayer(side) {
         return {
           side: side, current: 'root', index: 0, locked: false,
-          guess: null, auto: false, search: '', sortMode: 'initial', items: [],
+          guess: null, auto: false, search: '', sortMode: (function () {
+          try {
+            var s = localStorage.getItem('bioguessr_selector_sort');
+            return s === 'obs' || s === 'initial' ? s : 'initial';
+          } catch (e) { return 'initial'; }
+        })(), items: [],
           choice: null
         };
       }
@@ -2000,6 +2005,7 @@
           btn.addEventListener('click', function () {
             var player = state.players[side];
             player.sortMode = btn.getAttribute('data-sort');
+            try { localStorage.setItem('bioguessr_selector_sort', player.sortMode); } catch (e) { /* ignore */ }
             player.search = '';
             if (ui.search) ui.search.value = '';
             player.index = 0;
@@ -2008,6 +2014,9 @@
             });
             renderSide(side);
           });
+        });
+        ui.sortBtns.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-sort') === state.players[side].sortMode);
         });
       });
 

@@ -369,7 +369,12 @@
         autoNextTimer: null,
         autoNextLeft: 0,
         nextRequested: false,
-        sortMode: 'initial',
+        sortMode: (function () {
+          try {
+            var s = localStorage.getItem('bioguessr_selector_sort');
+            return s === 'obs' || s === 'initial' ? s : 'initial';
+          } catch (e) { return 'initial'; }
+        })(),
         search: '',
         pendingSince: 0,
         diff: DIFF,
@@ -1408,6 +1413,7 @@
       els.sortBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           S.sortMode = btn.getAttribute('data-sort');
+          try { localStorage.setItem('bioguessr_selector_sort', S.sortMode); } catch (e) { /* ignore */ }
           S.search = '';
           els.searchInput.value = '';
           els.sortBtns.forEach(function (b) {
@@ -1415,6 +1421,9 @@
           });
           renderSelector();
         });
+      });
+      els.sortBtns.forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-sort') === S.sortMode);
       });
 
       els.submitBtn.addEventListener('click', submitGuess);
