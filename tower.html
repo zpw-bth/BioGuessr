@@ -147,6 +147,20 @@
     .topstats { gap: 9px; }
     .stat strong { font-size: 16px; }
   }
+.tower-vignette, .tower-white {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  opacity: 0; transition: opacity .35s ease;
+}
+.tower-vignette {
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(143, 36, 36, var(--red, .4)) 100%);
+}
+.tower-white {
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(255, 255, 255, var(--white, .7)) 100%);
+}
+body.tower-gray .app, body.tower-gray .run-summary {
+  filter: grayscale(.32);
+  transition: filter .5s ease;
+}
 </style>
 </head>
 <body>
@@ -194,6 +208,9 @@
   </main>
 </div>
 
+<div class="tower-vignette" id="towerVignette"></div>
+<div class="tower-white" id="towerWhite"></div>
+
 <div class="run-summary" id="runSummary">
   当前获得整卡：<b id="sumFull">0</b><br>
   碎片：<b id="sumFrag">0</b><br>
@@ -221,6 +238,7 @@
       <div class="score-box"><span>本层阈值</span><strong id="resThreshold">0</strong></div>
       <div class="score-box hurt"><span>受到伤害</span><strong id="resDamage">0</strong></div>
     </div>
+    <p class="result-line" id="resNote" hidden></p>
     <button class="btn" id="continueBtn" type="button">继续</button>
   </div>
 </div>
@@ -258,7 +276,7 @@
 <script>
 (function () {
   'use strict';
-  var MAX_HP = 1500;
+  var BASE_HP = 1500;
   var DATA = window.BIOGUESSR_DATA || {};
   var TREE = DATA.tree || {};
   var SPECIES = DATA.species || [];
@@ -274,22 +292,28 @@
   });
 
   var CODEX = (window.CODEX_DATA && window.CODEX_DATA.categories) || [];
-  var animalSci = {};
-  ['animal1', 'animal2', 'extinct', 'ew'].forEach(function (key) {
-    var cat = CODEX.filter(function (c) { return c.key === key; })[0];
-    if (!cat) return;
-    (cat.slots || []).forEach(function (s) { if (s && s.sci) animalSci[s.sci.toLowerCase()] = true; });
+  var protectedSci = {};
+  CODEX.forEach(function (cat) {
+    (cat.slots || []).forEach(function (s) {
+      if (s && s.sci) protectedSci[s.sci.toLowerCase()] = true;
+    });
   });
-  var ANIMAL_SPECIES = SPECIES.filter(function (s) {
-    return s.img && animalSci[(s.sci || '').toLowerCase()];
+  // All protected-codex animals, extinct and extinct-in-the-wild species.
+  // Plants are included in the "protected" set too, so non-multiple floors
+  // from 75 onward can exclude the whole codex consistently.
+  var PROTECTED_SPECIES = SPECIES.filter(function (s) {
+    return s.img && protectedSci[(s.sci || '').toLowerCase()];
+  });
+  var NON_PROTECTED_SPECIES = SPECIES.filter(function (s) {
+    return s.img && !protectedSci[(s.sci || '').toLowerCase()];
   });
 
   var S = {
-    floor: 1, hp: MAX_HP, shield: 0, score: 0, coins: 0, bonusCoins: 0,
+    floor: 1, hp: BASE_HP, maxHp: BASE_HP, shield: 0, score: 0, coins: 0, bonusCoins: 0,
     hitReductions: 0, hints: { order: 0, 'class': 0 },
     current: 'root', index: 0, search: '', speciesGuess: '', answer: null,
     recent: [], drops: [], bonusFor: null, over: false, rewardsApplied: false,
-    busy: false, result: null, sortMode: 'initial'
+    busy: false, result: null, sortMode: 'initial', roundStart: 0
   };
 
   var els = {
@@ -311,12 +335,15 @@
     sumFull: document.getElementById('sumFull'),
     sumFrag: document.getElementById('sumFrag'),
     sumCoins: document.getElementById('sumCoins'),
+    vignette: document.getElementById('towerVignette'),
+    whiteVignette: document.getElementById('towerWhite'),
     resultOverlay: document.getElementById('resultOverlay'),
     resName: document.getElementById('resName'),
     resSci: document.getElementById('resSci'),
     resScore: document.getElementById('resScore'),
     resThreshold: document.getElementById('resThreshold'),
     resDamage: document.getElementById('resDamage'),
+    resNote: document.getElementById('resNote'),
     resTree: document.getElementById('resTree'),
     continueBtn: document.getElementById('continueBtn'),
     resumeOverlay: document.getElementById('resumeOverlay'),
@@ -354,6 +381,7 @@
         phase: phase || 'question',
         floor: S.floor,
         hp: S.hp,
+        maxHp: S.maxHp,
         shield: S.shield,
         coins: S.coins,
         bonusCoins: S.bonusCoins,
@@ -364,6 +392,7 @@
         guessId: S.result ? S.result.guessId : null,
         result: S.result ? {
           score: S.result.score, threshold: S.result.threshold, damage: S.result.damage,
+          hpLoss: S.result.hpLoss || 0,
           speciesHit: S.result.speciesHit, shared: S.result.shared
         } : null,
         bonusFor: S.bonusFor,
@@ -400,6 +429,11 @@
     if (levels <= 0) return 0;
     if (levels >= 6) return 1000;
     return Math.round(100 + 900 * Math.pow((levels - 1) / 5, 1.3));
+  }
+  function timeFactor(seconds) {
+    if (seconds <= 25) return 1;
+    if (seconds >= 60) return 0.5;
+    return 1 - 0.5 * (seconds - 25) / 35;
   }
   function nodeName(id) {
     if (id === 'root') return '生物';
@@ -469,7 +503,11 @@
   }
   function pickAnswer() {
     var pool = SPECIES.filter(function (s) { return s.img; });
-    if (S.floor % 5 === 0 && ANIMAL_SPECIES.length) pool = ANIMAL_SPECIES;
+    if (S.floor % 5 === 0 && PROTECTED_SPECIES.length) {
+      pool = PROTECTED_SPECIES;
+    } else if (S.floor >= 75 && NON_PROTECTED_SPECIES.length) {
+      pool = NON_PROTECTED_SPECIES;
+    }
     var cand = pool.filter(function (s) { return S.recent.indexOf(s.id) === -1; });
     if (!cand.length) cand = pool;
     var sp = cand[Math.floor(Math.random() * cand.length)] || SPECIES[0];
@@ -484,21 +522,21 @@
   }
   function renderHp() {
     var total = S.hp + S.shield;
-    var scale = Math.max(MAX_HP, total);
+    var scale = Math.max(S.maxHp, total);
     var hpPct = S.hp / scale * 100;
     var shieldPct = S.shield / scale * 100;
     els.hpFill.style.width = hpPct + '%';
-    els.hpFill.style.background = hpColor(S.hp / MAX_HP);
+    els.hpFill.style.background = hpColor(S.hp / S.maxHp);
     els.shieldFill.style.left = hpPct + '%';
     els.shieldFill.style.width = shieldPct + '%';
     els.hpText.textContent = total;
-    els.hpSub.textContent = S.shield > 0 ? S.hp + ' 生命 + ' + S.shield + ' 护盾' : S.hp + ' / ' + MAX_HP;
+    els.hpSub.textContent = S.shield > 0 ? S.hp + ' 生命 + ' + S.shield + ' 护盾' : S.hp + ' / ' + S.maxHp;
   }
   function renderStats() {
     els.floorStat.textContent = S.floor;
     els.thresholdStat.textContent = thresholdFor(S.floor);
     els.coeffStat.textContent = '×' + coeff().toFixed(2);
-    els.floorTag.textContent = '第 ' + S.floor + ' 层' + (S.floor % 5 === 0 ? ' · 保护动物' : '');
+    els.floorTag.textContent = '第 ' + S.floor + ' 层' + (S.floor % 5 === 0 ? ' · 保护物种' : '');
     els.hintOrderBtn.textContent = '目级提示 ×' + S.hints.order;
     els.hintClassBtn.textContent = '纲级提示 ×' + S.hints['class'];
     els.hintOrderBtn.disabled = S.hints.order <= 0;
@@ -506,6 +544,21 @@
     els.sumFull.textContent = S.drops.filter(function (d) { return d.full; }).length;
     els.sumFrag.textContent = S.drops.filter(function (d) { return !d.full; }).length;
     els.sumCoins.textContent = S.coins + S.bonusCoins;
+    updateAtmosphere();
+  }
+  function updateAtmosphere() {
+    var red = 0, white = 0, gray = false;
+    if (S.floor >= 100) {
+      white = 0.55;
+      gray = true;
+    } else if (S.floor >= 50) {
+      red = Math.min(0.58, 0.08 + (S.floor - 50) / 50 * 0.5);
+    }
+    els.vignette.style.setProperty('--red', red.toFixed(3));
+    els.vignette.style.opacity = red > 0 ? '1' : '0';
+    els.whiteVignette.style.setProperty('--white', white.toFixed(3));
+    els.whiteVignette.style.opacity = white > 0 ? '1' : '0';
+    document.body.classList.toggle('tower-gray', gray);
   }
   function renderTrack() {
     var entries = [];
@@ -547,6 +600,7 @@
     S.search = '';
     S.speciesGuess = '';
     S.busy = false;
+    S.roundStart = Date.now();
     if (selectorUI) selectorUI.reset();
     els.hintText.textContent = '';
     els.resultOverlay.classList.remove('open');
@@ -589,20 +643,23 @@
     var shared = 0;
     while (shared < ansLine.length && shared < guessLine.length && ansLine[shared] === guessLine[shared]) shared++;
     var speciesHit = S.current === sp.genus && speciesMatches(sp, S.speciesGuess);
-    var score = baseScore(shared) + (speciesHit ? 200 : 0);
+    var elapsed = S.roundStart ? (Date.now() - S.roundStart) / 1000 : 0;
+    var score = Math.round(baseScore(shared) * timeFactor(elapsed)) + (speciesHit ? 200 : 0);
     var threshold = thresholdFor(S.floor);
     var orderHit = shared >= 4;
     var familyHit = shared >= 5;
     var damage = Math.max(0, threshold - score);
-    if (S.floor % 10 === 0) {
-      if (!familyHit) damage += 100;
-    } else if (S.floor % 5 === 0) {
-      if (!orderHit) damage += 75;
+    if (S.floor < 100) {
+      if (S.floor % 10 === 0) {
+        if (!familyHit) damage += 100;
+      } else if (S.floor % 5 === 0) {
+        if (!orderHit) damage += 75;
+      }
     }
     damage = Math.round(damage * coeff());
     if (speciesHit) {
       var heal = score > threshold ? Math.round((score - threshold) * 0.2) : 0;
-      S.hp = Math.min(MAX_HP, S.hp + heal);
+      S.hp = Math.min(S.maxHp, S.hp + heal);
       S.hitReductions = Math.min(99, S.hitReductions + 1);
       if (heal > 0) els.hintText.textContent = '种名命中，恢复 ' + heal + ' 生命';
     }
@@ -610,8 +667,20 @@
     S.shield -= absorbed;
     var hpDamage = Math.max(0, damage - absorbed);
     S.hp = Math.max(0, S.hp - hpDamage);
+
+    // From floor 100, the old flat penalty is replaced by direct HP loss.
+    var hpLoss = 0;
+    if (S.floor >= 100 && S.hp > 1) {
+      if (S.floor % 10 === 0 && !familyHit) {
+        hpLoss = Math.floor(S.hp / 2);
+      } else if (S.floor % 5 === 0 && !orderHit) {
+        hpLoss = Math.floor(S.hp / 4);
+      }
+      if (hpLoss > 0) S.hp = Math.max(0, S.hp - hpLoss);
+    }
+
     S.result = { sp: sp, score: score, threshold: threshold, damage: damage,
-                 speciesHit: speciesHit, shared: shared, guessId: S.current };
+                 hpLoss: hpLoss, speciesHit: speciesHit, shared: shared, guessId: S.current };
     S.busy = false;
     S.over = S.hp <= 0;
     renderHp();
@@ -629,6 +698,13 @@
     els.resScore.textContent = r.score;
     els.resThreshold.textContent = r.threshold;
     els.resDamage.textContent = r.damage;
+    if (r.hpLoss > 0) {
+      els.resNote.hidden = false;
+      els.resNote.textContent = '未达目标：直接损失 ' + r.hpLoss + ' 生命（不经过护盾）';
+    } else {
+      els.resNote.hidden = true;
+      els.resNote.textContent = '';
+    }
     els.resTree.innerHTML = buildTreeSVG(
       lineage(r.guessId || S.current),
       lineage(sp.genus).concat(['species:' + sp.id])
@@ -656,23 +732,57 @@
   }
 
   function makeSkill() {
-    var r = Math.random();
-    if (r < 0.45) {
-      var p = Math.random(), pct = p < 0.01 ? 200 : p < 0.10 ? 50 : p < 0.40 ? 30 : 10;
-      return { id: 'shield' + pct, kind: 'shield', title: '护盾 +' + pct + '%', desc: '获得当前生命 ' + pct + '% 的银灰护盾', apply: function () { S.shield += Math.round(S.hp * pct / 100); } };
+    function shieldSkill() {
+      var p = Math.random();
+      var pct = p < 0.01 ? 200 : p < 0.10 ? 50 : p < 0.40 ? 30 : 10;
+      return {
+        id: 'shield' + pct, kind: 'shield', title: '护盾 +' + pct + '%',
+        desc: '获得当前生命 ' + pct + '% 的银灰护盾',
+        apply: function () { S.shield += Math.round(S.hp * pct / 100); }
+      };
     }
-    if (r < 0.75) {
-      var c = Math.random(), amount = c < 0.1 ? 200 : c < 0.4 ? 100 : 50;
-      return { id: 'coin' + amount, kind: 'coin', title: '生态币 +' + amount, desc: '结算时额外获得 ' + amount + ' 生态币', apply: function () { S.bonusCoins += amount; } };
+    function coinSkill() {
+      var c = Math.random();
+      var amount = c < 0.1 ? 200 : c < 0.4 ? 100 : 50;
+      return {
+        id: 'coin' + amount, kind: 'coin', title: '生态币 +' + amount,
+        desc: '结算时额外获得 ' + amount + ' 生态币',
+        apply: function () { S.bonusCoins += amount; }
+      };
     }
-    var h = Math.random() < 0.25 ? 'order' : 'class';
-    return {
-      id: 'hint' + h, kind: 'hint',
-      title: h === 'order' ? '目级提示卡' : '纲级提示卡',
-      desc: h === 'order' ? '可查看正确答案的目' : '可查看正确答案的纲',
-      apply: function () { S.hints[h] += 1; }
-    };
+    function hintSkill() {
+      var h = Math.random() < 0.25 ? 'order' : 'class';
+      return {
+        id: 'hint' + h, kind: 'hint',
+        title: h === 'order' ? '目级提示卡' : '纲级提示卡',
+        desc: h === 'order' ? '可查看正确答案的目' : '可查看正确答案的纲',
+        apply: function () { S.hints[h] += 1; }
+      };
+    }
+    function maxHpSkill() {
+      var p = Math.random();
+      var amount = p < 0.05 ? 400 : p < 0.40 ? 200 : 100;
+      return {
+        id: 'maxhp' + amount, kind: 'hp', title: '生命上限 +' + amount,
+        desc: '生命上限提升 ' + amount,
+        apply: function () {
+          S.maxHp += amount;
+        }
+      };
+    }
+
+    var roll = Math.random();
+    if (S.floor >= 75) {
+      if (roll < 0.25) return maxHpSkill();
+      if (roll < 0.55) return shieldSkill();
+      if (roll < 0.80) return coinSkill();
+      return hintSkill();
+    }
+    if (roll < 0.45) return shieldSkill();
+    if (roll < 0.75) return coinSkill();
+    return hintSkill();
   }
+
   function showSkills() {
     var skills = [], seen = {};
     var guard = 0;
@@ -743,8 +853,9 @@
     var sp = speciesById(d.answerId);
     if (!sp) { clearRun(); startFloor(); return; }
     S.floor = Number(d.floor) || 1;
+    S.maxHp = Number(d.maxHp) || BASE_HP;
     S.hp = Number(d.hp);
-    if (!(S.hp >= 0)) S.hp = MAX_HP;
+    if (!(S.hp >= 0)) S.hp = S.maxHp;
     S.shield = Number(d.shield) || 0;
     S.coins = Number(d.coins) || 0;
     S.bonusCoins = Number(d.bonusCoins) || 0;
@@ -760,7 +871,8 @@
     S.bonusFor = d.bonusFor || null;
     S.result = d.result ? {
       sp: sp, score: Number(d.result.score) || 0, threshold: Number(d.result.threshold) || 0,
-      damage: Number(d.result.damage) || 0, speciesHit: !!d.result.speciesHit,
+      damage: Number(d.result.damage) || 0, hpLoss: Number(d.result.hpLoss) || 0,
+      speciesHit: !!d.result.speciesHit,
       shared: Number(d.result.shared) || 0, guessId: d.guessId || 'root'
     } : null;
     pendingSave = null;
