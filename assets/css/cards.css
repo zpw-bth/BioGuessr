@@ -34,6 +34,13 @@
     0 0 var(--bio-glow-2) rgba(var(--bio-tier-rgb), var(--bio-glow-2-alpha));
 }
 
+.bio-card.tier1,
+.bio-card.tier2,
+.bio-card.tier3,
+.bio-card.tier4 {
+  border-color: var(--bio-tier);
+}
+
 .bio-card.tier1 {
   --bio-tier: #3f6fb5;
   --bio-tier-rgb: 63, 111, 181;

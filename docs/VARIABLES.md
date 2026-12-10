@@ -16,6 +16,7 @@
 | `window.BioSelector` | `data/selector.js` | 共享分类选择器组件，爬塔/在线已接入 |
 | `window.BioCards` | `data/cards.js` | category → tier 映射；卡牌 tier 统一为 1–4 |
 | `window.BioUtil` | `data/util.js` | escape / obs / scoring / lineage / avatar helpers |
+| `window.BioTitles` | `data/titles.js` | 统一头衔 badge HTML |
 | `window.BioTreeExt` | `data/tree_ext.js` | 动态扩展树（export 引入） |
 | `window.CLOUD_CONFIG` | `data/cloud_config.js` | Supabase URL / anon key |
 

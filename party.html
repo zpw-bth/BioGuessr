@@ -77,6 +77,7 @@
   .friend-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .friend-name { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 800; display: block; }
   .friend-name:hover { text-decoration: underline; }
+  .friend-title { display: block; margin-top: 3px; }
   .friend-row.friend-empty { border-bottom: 0; }
 
   .uid-row { display: flex; gap: 8px; margin-top: 14px; }
@@ -131,6 +132,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="assets/css/titles.css">
 </head>
 <body>
   <div class="app">
@@ -186,7 +188,8 @@
   <script src="data/util.js"></script>
 <script src="data/cloud_config.js"></script>
   <script src="data/cloud.js"></script>
-  <script>
+  <script src="data/titles.js"></script>
+<script>
     (function () {
       'use strict';
       var esc = window.BioUtil.escapeHtml;
@@ -291,12 +294,14 @@
             ? '<img src="' + esc(f.avatar) + '" alt="">'
             : esc(name.slice(0, 1));
           var meta = [];
-          if (f.title) meta.push(f.title);
           if (f.score != null) meta.push('积分 ' + f.score);
+          var titleHtml = f.title && window.BioTitles
+            ? '<span class="friend-title">' + window.BioTitles.html(f.title, f.role) + '</span>'
+            : '';
           return '<div class="friend-row">' +
             '<a class="friend-avatar" href="' + href + '">' + avatar + '</a>' +
             '<div class="who"><div class="who-body"><a class="friend-name" href="' + href + '">' +
-            esc(name) + '</a>' + (meta.length ? '<span>' + esc(meta.join(' · ')) + '</span>' : '') +
+            esc(name) + '</a>' + titleHtml + (meta.length ? '<span>' + esc(meta.join(' · ')) + '</span>' : '') +
             '</div></div>' +
             '<button class="btn small" type="button" data-invite="' + esc(f.uid) + '"' +
             ' data-name="' + esc(name) + '">邀请</button>' +

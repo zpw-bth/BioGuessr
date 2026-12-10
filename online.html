@@ -52,6 +52,8 @@
     font-size: 10px; font-weight: 900;
   }
   .name-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .name-title { display: inline-flex; transform: scale(.82); transform-origin: left center; }
+  .name-title:empty { display: none; }
   .hp-track { position: relative; height: 18px; margin-top: 7px; background: #e7e4da; border-radius: 999px; overflow: hidden; border: 1.5px solid #d8d4c8; }
   .hp-fill { height: 100%; width: 100%; background: var(--accent); transition: width .25s ease, background-color .25s ease; }
   .hp-val {
@@ -164,6 +166,7 @@
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="assets/css/extinct-encounter.css">
 <link rel="stylesheet" href="assets/css/selector.css">
+<link rel="stylesheet" href="assets/css/titles.css">
 </head>
 <body>
   <div class="app">
@@ -187,7 +190,7 @@
     <div id="game" hidden>
       <div class="hpbar">
         <div class="hp-card me">
-          <div class="name"><span class="name-main"><span class="name-avatar" id="meAvatar"></span><span id="meName">我</span></span></div>
+          <div class="name"><span class="name-main"><span class="name-avatar" id="meAvatar"></span><span id="meName">我</span><span class="name-title" id="meTitle"></span></span></div>
           <div class="hp-track"><div class="hp-fill" id="meFill"></div><span class="hp-val" id="meHp">1500</span></div>
           <div class="mult-row">
             <span class="mult-badge" id="meDmgMult">伤害 +1.0x</span>
@@ -196,7 +199,7 @@
         </div>
         <div class="vs">VS</div>
         <div class="hp-card opp">
-          <div class="name"><span class="name-main"><span class="name-avatar" id="oppAvatar"></span><span id="oppName">对手</span></span></div>
+          <div class="name"><span class="name-main"><span class="name-avatar" id="oppAvatar"></span><span id="oppName">对手</span><span class="name-title" id="oppTitle"></span></span></div>
           <div class="hp-track"><div class="hp-fill" id="oppFill"></div><span class="hp-val" id="oppHp">1500</span></div>
           <div class="mult-row">
             <span class="mult-badge" id="oppDmgMult">伤害 +1.0x</span>
@@ -267,6 +270,7 @@
   <script src="data/cloud.js"></script>
   <script src="data/name_sort.js"></script>
   <script src="data/selector.js"></script>
+<script src="data/titles.js"></script>
 <script>
     (function () {
       'use strict';
@@ -304,12 +308,14 @@
         copyLink: document.getElementById('copyLink'),
         meName: document.getElementById('meName'),
         meAvatar: document.getElementById('meAvatar'),
+        meTitle: document.getElementById('meTitle'),
         meHp: document.getElementById('meHp'),
         meFill: document.getElementById('meFill'),
         meDmgMult: document.getElementById('meDmgMult'),
         meCardMult: document.getElementById('meCardMult'),
         oppName: document.getElementById('oppName'),
         oppAvatar: document.getElementById('oppAvatar'),
+        oppTitle: document.getElementById('oppTitle'),
         oppHp: document.getElementById('oppHp'),
         oppFill: document.getElementById('oppFill'),
         oppDmgMult: document.getElementById('oppDmgMult'),
@@ -821,31 +827,51 @@
           el.textContent = String(name || '?').slice(0, 1);
         }
       }
-      function localAvatar() {
-        try { return JSON.parse(localStorage.getItem('bioguessr_user_v1') || '{}').avatar || ''; }
-        catch (e) { return ''; }
+      function localUser() {
+        try { return JSON.parse(localStorage.getItem('bioguessr_user_v1') || '{}'); }
+        catch (e) { return {}; }
+      }
+      function localAvatar() { return localUser().avatar || ''; }
+      function paintTitle(el, title, role) {
+        if (!el) return;
+        el.innerHTML = title && window.BioTitles
+          ? window.BioTitles.html(title, role)
+          : '';
       }
       var avatarCache = {};
       function paintOpponentAvatar(uid, name) {
-        if (!uid) { paintAvatar(els.oppAvatar, '', name); return; }
+        if (!uid) {
+          paintAvatar(els.oppAvatar, '', name);
+          paintTitle(els.oppTitle, '', '');
+          return;
+        }
         if (avatarCache[uid] !== undefined) {
-          paintAvatar(els.oppAvatar, avatarCache[uid], name);
+          paintAvatar(els.oppAvatar, avatarCache[uid].avatar || '', name);
+          paintTitle(els.oppTitle, avatarCache[uid].title || '', avatarCache[uid].role || '');
           return;
         }
         paintAvatar(els.oppAvatar, '', name);
+        paintTitle(els.oppTitle, '', '');
         if (!window.BioCloud || !window.BioCloud.hasSession || !window.BioCloud.hasSession()) return;
         window.BioCloud.rpc('public_profile', { p_uid: uid }).then(function (p) {
-          avatarCache[uid] = p && p.avatar ? p.avatar : '';
-          paintAvatar(els.oppAvatar, avatarCache[uid], name);
+          avatarCache[uid] = {
+            avatar: p && p.avatar ? p.avatar : '',
+            title: p && p.title ? p.title : '',
+            role: p && p.role ? p.role : ''
+          };
+          paintAvatar(els.oppAvatar, avatarCache[uid].avatar, name);
+          paintTitle(els.oppTitle, avatarCache[uid].title, avatarCache[uid].role);
         }).catch(function () {
-          avatarCache[uid] = '';
+          avatarCache[uid] = { avatar: '', title: '', role: '' };
         });
       }
 
       function renderHp(data) {
         var me = S.role === 'p1' ? data.p1 : data.p2;
         var opp = S.role === 'p1' ? data.p2 : data.p1;
-        paintAvatar(els.meAvatar, localAvatar(), '我');
+        var self = localUser();
+        paintAvatar(els.meAvatar, self.avatar || '', '我');
+        paintTitle(els.meTitle, self.title || '', self.role || '');
         paintOpponentAvatar(opp.uid, opp.name || '对手');
         els.meName.textContent = '我' + (me.mult > 1 ? ' ×' + me.mult : '');
         els.oppName.textContent = (opp.name || '对手') + (opp.mult > 1 ? ' ×' + opp.mult : '');

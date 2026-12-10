@@ -130,6 +130,16 @@ score  = round(base * timeFactor * multiplier)
 
 猜题、双人、在线、个人中心、主页、排行、公开主页、派对已使用；新增页面不要复制这些函数。
 
+## 共享头衔样式
+
+`assets/css/titles.css` + `data/titles.js`：
+
+- `BioTitles.html(title, role)`
+- 统一观察员 / 管理员 / 开发者三种 badge
+- 已接入个人中心、公开主页、排行榜、好友列表、每日排名、在线匹配名字
+
+不要再在页面里手写 `.title-badge` 规则。
+
 ## 当前难度入口
 
 `index.html` 使用全局难度开关：

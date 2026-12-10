@@ -43,6 +43,7 @@
   .msg { padding: 30px 16px; text-align: center; color: var(--muted); font-size: 12.5px; }
   @media (max-width: 600px) { .app { padding: 14px 13px 32px; } .tbl th, .tbl td { padding: 9px 9px; } }
 </style>
+<link rel="stylesheet" href="assets/css/titles.css">
 </head>
 <body>
 <div class="app">
@@ -72,6 +73,7 @@
 <script src="data/util.js"></script>
 <script src="data/cloud_config.js"></script>
 <script src="data/cloud.js"></script>
+<script src="data/titles.js"></script>
 <script>
 (function () {
   'use strict';
@@ -131,7 +133,9 @@
       var nameHtml = r.uid != null
         ? '<a class="name" href="user.html?uid=' + encodeURIComponent(r.uid) + '">' + esc(name) + '</a>'
         : '<span class="name">' + esc(name) + '</span>';
-      var meta = r.title ? '<span class="title-line">' + esc(r.title) + '</span>' : '';
+      var meta = '<span class="title-line">' +
+        (window.BioTitles ? window.BioTitles.html(r.title, r.role) : esc(r.title || '')) +
+        '</span>';
       html += '<tr' + (isMe ? ' class="me"' : '') + '>' +
         '<td class="r' + cls + '">' + (rank || '-') + '</td>' +
         '<td><div class="who">' + avatar + '<span class="who-body">' + nameHtml + meta + '</span></div></td>' +
