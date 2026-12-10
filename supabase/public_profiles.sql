@@ -10,7 +10,7 @@ as $$
   select case
     when p_state is null then '{}'::jsonb
     when jsonb_typeof(p_state -> 'bioguessr_user_v1') = 'string'
-      then coalesce(nullif(p_state ->> 'bioguessr_user_v1', ''), '{}'::jsonb)::jsonb
+      then coalesce((nullif(p_state ->> 'bioguessr_user_v1', ''))::jsonb, '{}'::jsonb)
     else coalesce(p_state -> 'bioguessr_user_v1', '{}'::jsonb)
   end;
 $$;
@@ -23,7 +23,7 @@ as $$
   select case
     when p_state is null then '[]'::jsonb
     when jsonb_typeof(p_state -> 'bioguessr_equipped_v1') = 'string'
-      then coalesce(nullif(p_state ->> 'bioguessr_equipped_v1', ''), '[]'::jsonb)::jsonb
+      then coalesce((nullif(p_state ->> 'bioguessr_equipped_v1', ''))::jsonb, '[]'::jsonb)
     else coalesce(p_state -> 'bioguessr_equipped_v1', '[]'::jsonb)
   end;
 $$;
