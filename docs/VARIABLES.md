@@ -13,7 +13,7 @@
 | `window.BioProtected` | `data/protected.js` | `sci -> 图鉴卡`、保护等级、舞台发光、奖励绘制 |
 | `window.BioExtinctEffect` | `data/extinct_effect.js` | 灭绝物种非阻塞遭遇特效 |
 | `window.BioNameSort` | `data/name_sort.js` | 中文/拉丁名排序 |
-| `window.BioSelector` | `data/selector.js` | 共享分类选择器组件，爬塔/在线已接入 |
+| `window.BioSelector` | `data/selector.js` | 共享分类选择器组件，爬塔/在线/猜题/双人已接入 |
 | `window.BioCards` | `data/cards.js` | category → tier 映射；卡牌 tier 统一为 1–4 |
 | `window.BioUtil` | `data/util.js` | escape / obs / scoring / lineage / avatar helpers |
 | `window.BioTitles` | `data/titles.js` | 统一头衔 badge HTML |
