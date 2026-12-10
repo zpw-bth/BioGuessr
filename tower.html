@@ -123,12 +123,20 @@
   .result-line { font-size: 12.5px; color: var(--muted); text-align: center; min-height: 20px; }
   .sheet .btn { width: 100%; margin-top: 10px; padding: 13px 15px; font-size: 15px; }
 
-  .skills { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 16px; }
-  .skill { border: 2px solid var(--line); border-radius: 10px; background: #faf8f2; padding: 11px 12px; text-align: left; cursor: pointer; font-family: inherit; }
-  .skill:hover { background: #f0ecdf; }
-  .skill b { display: block; font-size: 14px; }
-  .skill small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
-  .skill.gift { border-color: #c99a1f; }
+  .skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .skill {
+    border: 2px solid var(--line); border-radius: 12px; background: #faf8f2;
+    min-height: 220px; padding: 18px 10px 14px; text-align: center;
+    cursor: pointer; font-family: inherit; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; gap: 10px;
+    transition: background .14s ease, transform .14s ease, box-shadow .14s ease;
+  }
+  .skill:hover { background: #f0ecdf; transform: translateY(-2px); box-shadow: 0 6px 0 rgba(20,20,15,.08); }
+  .skill-icon { color: var(--ink); height: 58px; display: grid; place-items: center; }
+  .skill-icon svg { width: 52px; height: 52px; display: block; }
+  .skill b { display: block; font-size: 14px; line-height: 1.35; }
+  .skill small { display: block; margin-top: 2px; color: var(--muted); font-size: 10.5px; line-height: 1.5; }
+  .skill.gift { border-color: #b88b1e; }
 
   .settle-list { margin: 16px 0 6px; max-height: 220px; overflow-y: auto; border-top: 1.5px solid #e2ded2; }
   .settle-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1.5px solid #e2ded2; font-size: 12.5px; }
@@ -146,6 +154,16 @@
     .run-summary { right: 8px; bottom: 8px; }
     .topstats { gap: 9px; }
     .stat strong { font-size: 16px; }
+  }
+  @media (max-width: 560px) {
+    .skills { grid-template-columns: 1fr; }
+    .skill {
+      min-height: 0; flex-direction: row; text-align: left;
+      justify-content: flex-start; padding: 10px 12px;
+    }
+    .skill-icon { height: 42px; flex: none; }
+    .skill-icon svg { width: 38px; height: 38px; }
+    .skill b, .skill small { flex: 1; }
   }
 .tower-vignette, .tower-white {
   position: fixed; inset: 0; z-index: 40; pointer-events: none;
@@ -781,12 +799,43 @@ body.tower-gray .app, body.tower-gray .run-summary {
     }
   }
 
+  function skillBars(level) {
+    var out = '';
+    var n = Math.max(1, Math.min(4, Number(level) || 1));
+    for (var i = 0; i < n; i++) {
+      out += '<rect x="34" y="' + (37 - i * 4) + '" width="4.5" height="2" rx="1" fill="currentColor" stroke="none"/>';
+    }
+    return out;
+  }
+
+  function skillIcon(kind, level, variant) {
+    var body = '';
+    if (kind === 'shield') {
+      body = '<path d="M24 7 37 12v10c0 9-5.4 15.3-13 19-7.6-3.7-13-10-13-19V12Z"/>' +
+        '<path d="M24 15v12M18 21h12"/>';
+    } else if (kind === 'coin') {
+      body = '<circle cx="23" cy="23" r="11"/>' +
+        '<path d="M23 17v12M20 20.5c1.8-1.7 6-1.4 6 1.2 0 3-6 2.4-6 5.2 0 2.2 3.8 2.6 6 .9"/>';
+    } else if (kind === 'hint') {
+      body = '<circle cx="21" cy="20" r="8"/><path d="m27 26 8 8"/>' +
+        (variant === 'order'
+          ? '<path d="M21 16v8M17 20h8M21 24l-4 5M21 24l4 5"/>'
+          : '<path d="M21 17v7M17 21h8"/>');
+    } else {
+      body = '<path d="M24 39S9 29 9 18.5C9 12 17 8.5 24 16c7-7.5 15-4 15 2.5C39 29 24 39 24 39Z"/>' +
+        '<path d="M24 22v10M20 26h8"/>';
+    }
+    return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      body + skillBars(level) + '</svg>';
+  }
+
   function makeSkill(kind) {
     function shieldSkill() {
       var p = Math.random();
       var pct = p < 0.01 ? 200 : p < 0.10 ? 50 : p < 0.40 ? 30 : 10;
       return {
-        id: 'shield' + pct, kind: 'shield', title: '护盾 +' + pct + '%',
+        id: 'shield' + pct, kind: 'shield', level: pct === 200 ? 4 : pct >= 50 ? 3 : pct >= 30 ? 2 : 1, title: '护盾 +' + pct + '%',
         desc: '获得当前生命 ' + pct + '% 的银灰护盾',
         apply: function () { S.shield += Math.round(S.hp * pct / 100); }
       };
@@ -795,7 +844,7 @@ body.tower-gray .app, body.tower-gray .run-summary {
       var c = Math.random();
       var amount = c < 0.1 ? 200 : c < 0.4 ? 100 : 50;
       return {
-        id: 'coin' + amount, kind: 'coin', title: '生态币 +' + amount,
+        id: 'coin' + amount, kind: 'coin', level: amount === 200 ? 3 : amount >= 100 ? 2 : 1, title: '生态币 +' + amount,
         desc: '结算时额外获得 ' + amount + ' 生态币',
         apply: function () { S.bonusCoins += amount; }
       };
@@ -803,7 +852,7 @@ body.tower-gray .app, body.tower-gray .run-summary {
     function hintSkill() {
       var h = Math.random() < 0.25 ? 'order' : 'class';
       return {
-        id: 'hint' + h, kind: 'hint',
+        id: 'hint' + h, kind: 'hint', level: h === 'order' ? 3 : 2, variant: h,
         title: h === 'order' ? '目级提示卡' : '纲级提示卡',
         desc: h === 'order' ? '可查看正确答案的目' : '可查看正确答案的纲',
         apply: function () { S.hints[h] += 1; }
@@ -813,7 +862,7 @@ body.tower-gray .app, body.tower-gray .run-summary {
       var p = Math.random();
       var amount = p < 0.05 ? 400 : p < 0.40 ? 200 : 100;
       return {
-        id: 'maxhp' + amount, kind: 'hp', title: '生命上限 +' + amount,
+        id: 'maxhp' + amount, kind: 'hp', level: amount === 400 ? 4 : amount >= 200 ? 3 : 2, title: '生命上限 +' + amount,
         desc: '生命上限提升 ' + amount,
         apply: function () {
           S.maxHp += amount;
@@ -841,7 +890,9 @@ body.tower-gray .app, body.tower-gray .run-summary {
     els.skillTitle.textContent = '第 ' + S.bonusFor + '.5 层 · 选择技能';
     els.skillFloor.textContent = S.bonusFor;
     els.skillList.innerHTML = skills.map(function (s, i) {
-      return '<button class="skill' + (s.kind === 'hint' ? ' gift' : '') + '" data-skill="' + i + '"><b>' + esc(s.title) + '</b><small>' + esc(s.desc) + '</small></button>';
+      return '<button class="skill' + (s.kind === 'hint' ? ' gift' : '') + '" data-skill="' + i + '">' +
+        '<span class="skill-icon">' + skillIcon(s.kind, s.level, s.variant) + '</span>' +
+        '<b>' + esc(s.title) + '</b><small>' + esc(s.desc) + '</small></button>';
     }).join('');
     els.skillList.onclick = function (e) {
       var b = e.target.closest('[data-skill]');
