@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="assets/css/cards.css">
 <style>
   :root { --bg:#f4f2ec; --paper:#fff; --ink:#16160f; --muted:#6f6d63; --line:#16160f; }
   * { box-sizing: border-box; }
@@ -30,10 +31,6 @@
   h2 { margin:26px 0 10px; font-size:16px; }
   .gear { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; }
   .gear-card { border:1.5px solid #d8d4c7; border-radius:10px; overflow:hidden; background:#faf8f2; }
-  .gear-card.tier1 { border-color:#3f6fb5; box-shadow:0 0 7px rgba(63,111,181,.25); }
-  .gear-card.tier2 { border-color:#3a7d5c; box-shadow:0 0 6px rgba(58,125,92,.16); }
-  .gear-card.tier3 { border-color:#c9d0d6; box-shadow:0 0 8px rgba(205,216,226,.5); }
-  .gear-card.tier4 { border-color:#8f3733; box-shadow:0 0 8px rgba(143,55,51,.4); }
   .gear-card img { display:block; width:100%; aspect-ratio:3/4; object-fit:cover; }
   .gear-card .name { padding:4px 3px; font-size:9px; font-weight:800; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-top:1px solid #e2ded2; }
   .empty { color:var(--muted); font-size:12px; padding:12px 0; }
@@ -57,6 +54,7 @@
 <script src="data/cloud_config.js"></script>
 <script src="data/cloud.js"></script>
 <script src="data/codex.js"></script>
+<script src="data/cards.js"></script>
 <script>
 (function () {
   'use strict';
@@ -68,8 +66,7 @@
     var map = {};
     var cats = (window.CODEX_DATA && window.CODEX_DATA.categories) || [];
     cats.forEach(function (cat) {
-      var tier = cat.key === 'ew' ? 4 : cat.key === 'extinct' ? 3 :
-        (cat.key === 'animal1' || cat.key === 'plant1') ? 1 : 2;
+      var tier = window.BioCards ? window.BioCards.tierOf(cat.key) : 2;
       (cat.slots || []).forEach(function (slot) {
         if (!slot || !slot.sci) return;
         map[slot.sci.toLowerCase()] = {
@@ -128,7 +125,7 @@
       var card = CARD_MAP[String(key).toLowerCase()];
       if (!card) return '';
       var media = card.img ? '<img src="' + esc(card.img) + '" alt="">' : '';
-      return '<div class="gear-card tier' + card.tier + '">' + media +
+      return '<div class="gear-card bio-card tier' + card.tier + '">' + media +
         '<div class="name">' + esc(card.name) + '</div></div>';
     }).join('');
     root.innerHTML =

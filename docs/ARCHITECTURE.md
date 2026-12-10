@@ -90,6 +90,24 @@ score  = round(base * timeFactor * multiplier)
 - 双倍生态币：`multiplier` / 服务端奖励规则，困难模式翻倍。
 - 在线对局以服务端 `submit_guess` 为准，客户端分数仅展示。
 
+## 共享卡牌样式
+
+`assets/css/cards.css` + `data/cards.js` 是卡牌的唯一 tier 来源：
+
+- 页面的结构类负责尺寸：`.card` / `.slot` / `.draw-slot` / `.result-card` / `.gear-card`
+- `bio-card tierN` 负责边框、tier 颜色、静态发光和 tier3/tier4 标题配色
+- `BioCards.tierOf(categoryKey)` 统一 category → tier 映射
+- 已接入：完整图鉴、个人中心图鉴墙/装备槽/装备选择器、抽卡单抽/十连、公开主页装备
+- 灭绝动态粒子仍属于 tier3 页面自身（尺寸不同），其余静态边框不再重复写
+
+新增卡面时只加：
+
+```html
+<div class="your-card bio-card tier1">...</div>
+```
+
+不要在新页面里重新定义 tier1–4 的 border/box-shadow。
+
 ## 共享选择器
 
 `assets/css/selector.css` + `data/selector.js` 提供 `BioSelector.create(root, opts)`。

@@ -32,6 +32,7 @@ $dataFiles = @(
   "gacha_rates.js",
   "name_sort.js",
   "protected.js",
+  "cards.js",
   "selector.js",
   "extinct_effect.js"
 )
@@ -52,6 +53,7 @@ foreach ($f in $dataFiles) {
 Copy-Item (Join-Path $Root "assets\css\protected.css") (Join-Path $Dest "assets\css\protected.css") -Force
 Copy-Item (Join-Path $Root "assets\css\extinct-encounter.css") (Join-Path $Dest "assets\css\extinct-encounter.css") -Force
 Copy-Item (Join-Path $Root "assets\css\selector.css") (Join-Path $Dest "assets\css\selector.css") -Force
+Copy-Item (Join-Path $Root "assets\css\cards.css") (Join-Path $Dest "assets\css\cards.css") -Force
 Copy-Item (Join-Path $Root "assets\codex\*") (Join-Path $Dest "assets\codex") -Force -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $Root "assets\icon.svg") (Join-Path $Dest "assets\icon.svg") -Force
 Copy-Item (Join-Path $Root "assets\icon-192.png") (Join-Path $Dest "assets\icon-192.png") -Force
@@ -106,12 +108,14 @@ $required = @(
   "tower.html",
   "data\tree.js",
   "data\selector.js",
+  "data\cards.js",
   "data\protected.js",
   "data\collection.js",
   "data\coins.js",
   "data\codex.js",
   "data\extinct_effect.js",
   "assets\css\selector.css",
+  "assets\css\cards.css",
   "assets\css\protected.css",
   "assets\css\extinct-encounter.css"
 )

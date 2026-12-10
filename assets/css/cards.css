@@ -1,0 +1,89 @@
+/* Shared species-card surface.
+ *
+ * Add `bio-card tierN` alongside the page's structural class. The page keeps
+ * its own size/layout; this file owns tier color, border and glow.
+ *
+ *   <div class="card bio-card tier1">...</div>
+ *   <button class="slot bio-card tier3">...</button>
+ */
+.bio-card {
+  --bio-tier: #3a7d5c;
+  --bio-tier-rgb: 58, 125, 92;
+  --bio-ring: 2px;
+  --bio-glow-1: 14px;
+  --bio-glow-2: 30px;
+  --bio-ring-alpha: .45;
+  --bio-glow-1-alpha: .4;
+  --bio-glow-2-alpha: .18;
+  box-sizing: border-box;
+  border-color: var(--bio-tier);
+  box-shadow:
+    0 0 0 var(--bio-ring) rgba(var(--bio-tier-rgb), var(--bio-ring-alpha)),
+    0 0 var(--bio-glow-1) rgba(var(--bio-tier-rgb), var(--bio-glow-1-alpha)),
+    0 0 var(--bio-glow-2) rgba(var(--bio-tier-rgb), var(--bio-glow-2-alpha));
+}
+
+.bio-card.tier1 {
+  --bio-tier: #3f6fb5;
+  --bio-tier-rgb: 63, 111, 181;
+  --bio-ring: 2px;
+  --bio-glow-1: 18px;
+  --bio-glow-2: 38px;
+  --bio-ring-alpha: .55;
+  --bio-glow-1-alpha: .55;
+  --bio-glow-2-alpha: .24;
+}
+
+.bio-card.tier2 {
+  --bio-tier: #3a7d5c;
+  --bio-tier-rgb: 58, 125, 92;
+  --bio-ring: 1.5px;
+  --bio-glow-1: 10px;
+  --bio-glow-2: 24px;
+  --bio-ring-alpha: .35;
+  --bio-glow-1-alpha: .28;
+  --bio-glow-2-alpha: .12;
+}
+
+.bio-card.tier3 {
+  --bio-tier: #c9d0d6;
+  --bio-tier-rgb: 205, 216, 226;
+  --bio-ring: 2px;
+  --bio-glow-1: 22px;
+  --bio-glow-2: 48px;
+  --bio-ring-alpha: .5;
+  --bio-glow-1-alpha: .55;
+  --bio-glow-2-alpha: .25;
+}
+
+.bio-card.tier4 {
+  --bio-tier: #8f3733;
+  --bio-tier-rgb: 143, 55, 51;
+  --bio-ring: 2.5px;
+  --bio-glow-1: 24px;
+  --bio-glow-2: 50px;
+  --bio-ring-alpha: .65;
+  --bio-glow-1-alpha: .65;
+  --bio-glow-2-alpha: .32;
+}
+
+/* Name strips that are shared by the card surfaces. */
+.bio-card.tier3 .name,
+.bio-card.tier3 .codex-name,
+.bio-card.tier3 .rc-name,
+.bio-card.tier3 .slot-name,
+.bio-card.tier3 .pick-name {
+  color: #eef4f7;
+  background: #20262a;
+  border-top-color: #4b565d;
+}
+
+.bio-card.tier4 .name,
+.bio-card.tier4 .codex-name,
+.bio-card.tier4 .rc-name,
+.bio-card.tier4 .slot-name,
+.bio-card.tier4 .pick-name {
+  color: #6f2b28;
+  background: #fff6f4;
+  border-top-color: #c99b96;
+}

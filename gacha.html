@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BioGuessr · 抽卡</title>
+<link rel="stylesheet" href="assets/css/cards.css">
 <style>
   :root {
     --bg: #f4f2ec;
@@ -69,23 +70,6 @@
     font-size: 11px; font-weight: 800; white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-  .draw-slot.tier1 {
-    border-color: #3f6fb5;
-    box-shadow: 0 0 0 3px rgba(63,111,181,.45), 0 0 24px rgba(63,111,181,.55), 0 0 52px rgba(63,111,181,.22);
-  }
-  .draw-slot.tier2 {
-    border-color: #3a7d5c;
-    box-shadow: 0 0 0 2px rgba(58,125,92,.25), 0 0 14px rgba(58,125,92,.22), 0 0 30px rgba(58,125,92,.1);
-  }
-  .draw-slot.tier3 {
-    border-color: #c9d0d6;
-    box-shadow: 0 0 0 3px rgba(205,216,226,.45), 0 0 26px rgba(205,216,226,.55), 0 0 56px rgba(205,216,226,.22);
-  }
-  .draw-slot.tier4 {
-    border-color: #8f3733;
-    box-shadow: 0 0 0 4px rgba(143,55,51,.5), 0 0 34px rgba(143,55,51,.65), 0 0 70px rgba(143,55,51,.3);
-  }
-
   .results {
     width: 100%;
     max-width: 1040px;
@@ -134,13 +118,6 @@
     font-weight: 800;
   }
   .result-card .rc-badge.full { background: #c99a1f; color: #16160f; }
-  .result-card.tier1 { border-color: #3f6fb5; box-shadow: 0 0 0 1.5px rgba(63,111,181,.35), 0 0 12px rgba(63, 111, 181, .42); }
-  .result-card.tier2 { border-color: #3a7d5c; box-shadow: 0 0 8px rgba(58,125,92,.2); }
-  .result-card.tier4 {
-    border-color: #8f3733;
-    box-shadow: 0 0 0 2px rgba(143,55,51,.48), 0 0 18px rgba(143,55,51,.62);
-  }
-  .result-card.tier4 .rc-name { color: #6f2b28; background: #fff6f4; border-top-color: #c99b96; }
   .result-card.tier3 {
     border-color: transparent;
     box-shadow: 0 0 0 1px rgba(235,241,246,.65), 0 0 18px rgba(205,216,226,.65);
@@ -391,6 +368,7 @@
   <script src="data/collection.js"></script>
   <script src="data/gacha_rates.js?v=4"></script>
   <script src="data/codex.js"></script>
+<script src="data/cards.js"></script>
   <script>
     (function () {
       'use strict';
@@ -468,8 +446,7 @@
       var pool = [];
       var byTier = {};
       CATEGORIES.forEach(function (cat) {
-        var tier = cat.key === 'ew' ? 4 : cat.key === 'extinct' ? 3 :
-          (cat.key === 'animal1' || cat.key === 'plant1' ? 1 : 2);
+        var tier = window.BioCards ? window.BioCards.tierOf(cat.key) : 2;
         (cat.slots || []).forEach(function (slot) {
           if (!slot || !slot.name || !slot.img) return;
           pool.push({
@@ -587,7 +564,7 @@
       function showOne(r) {
         resultsEl.hidden = true;
         slotEl.hidden = false;
-        slotEl.className = 'draw-slot tier' + r.sp.tier;
+        slotEl.className = 'draw-slot bio-card tier' + r.sp.tier;
         var media = '<img src="' + r.sp.img + '" alt="">';
         var drawProgress = '';
         if (!r.full) {
@@ -645,7 +622,7 @@
             var ov = window.BioCollection ? window.BioCollection.overflow(r.sp.key) : 0;
             progress = 'Lv.' + lv + ' · ' + ov + '/10';
           }
-          return '<div class="result-card tier' + r.sp.tier + (r.full ? ' full' : '') + '">' +
+          return '<div class="result-card bio-card tier' + r.sp.tier + (r.full ? ' full' : '') + '">' +
                    '<img src="' + r.sp.img + '" alt="">' +
                    '<span class="rc-badge' + (r.full ? ' full' : '') + '">' +
                      (r.full ? '整卡' : '+1') +

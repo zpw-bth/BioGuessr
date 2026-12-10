@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BioGuessr · 个人中心</title>
+<link rel="stylesheet" href="assets/css/cards.css">
 <style>
   :root {
     --bg: #f4f2ec;
@@ -349,11 +350,6 @@
     font-weight: 800;
     white-space: nowrap;
   }
-  .slot.tier1 { border-color: #3f6fb5; box-shadow: 0 0 0 1px rgba(63,111,181,.35), 0 0 12px rgba(63, 111, 181, .45); }
-  .slot.tier2 { border-color: #3a7d5c; box-shadow: 0 0 8px rgba(58, 125, 92, .22); }
-  .slot.tier3 { border-color: #c9d0d6; box-shadow: 0 0 12px rgba(205,216,226,.65); }
-  .slot.tier4 { border-color: #8f3733; box-shadow: 0 0 0 1px rgba(143,55,51,.45), 0 0 16px rgba(143,55,51,.6); }
-
   .equip-bonus {
     margin: 12px 0 0;
     text-align: right;
@@ -430,11 +426,6 @@
     font-weight: 800;
     white-space: nowrap;
   }
-  .pick-card.tier1 { border-color: #3f6fb5; box-shadow: 0 0 8px rgba(63,111,181,.3); }
-  .pick-card.tier2 { border-color: #3a7d5c; box-shadow: 0 0 5px rgba(58,125,92,.16); }
-  .pick-card.tier3 { border-color: #c9d0d6; box-shadow: 0 0 10px rgba(205,216,226,.65); }
-  .pick-card.tier4 { border-color: #8f3733; box-shadow: 0 0 12px rgba(143,55,51,.58); }
-
   .warehouse-empty {
     display: flex;
     flex-direction: column;
@@ -782,14 +773,6 @@
     display: flex;
     flex-direction: column;
   }
-  .codex-card.tier1 {
-    border-color: #3f6fb5;
-    box-shadow: 0 0 0 1px rgba(63,111,181,.4), 0 0 10px rgba(63,111,181,.32);
-  }
-  .codex-card.tier2 {
-    border-color: #3a7d5c;
-    box-shadow: 0 0 7px rgba(58,125,92,.18);
-  }
   .codex-card.tier3 {
     border-color: transparent;
     background: #20262a;
@@ -797,11 +780,6 @@
     overflow: visible;
     isolation: isolate;
   }
-  .codex-card.tier4 {
-    border-color: #8f3733;
-    box-shadow: 0 0 0 1.5px rgba(143,55,51,.5), 0 0 16px rgba(143,55,51,.58);
-  }
-  .codex-card.tier4 .codex-name { color: #6f2b28; background: #fff6f4; }
   .codex-card.tier3::before {
     content: '';
     position: absolute;
@@ -1158,6 +1136,7 @@
 
   <script src="data/collection.js"></script>
   <script src="data/codex.js"></script>
+<script src="data/cards.js"></script>
   <script src="data/coins.js"></script>
   <script src="data/cloud_config.js"></script>
   <script src="data/cloud.js"></script>
@@ -1176,8 +1155,7 @@
         var map = {};
         var cats = (window.CODEX_DATA && window.CODEX_DATA.categories) || [];
         cats.forEach(function (cat) {
-          var tier = cat.key === 'ew' ? 4 : cat.key === 'extinct' ? 3 :
-            (cat.key === 'animal1' || cat.key === 'plant1' ? 1 : 2);
+          var tier = window.BioCards ? window.BioCards.tierOf(cat.key) : 2;
           (cat.slots || []).forEach(function (slot) {
             if (!slot || !slot.name || !slot.img) return;
             var key = (slot.sci || '').toLowerCase();
@@ -1330,9 +1308,7 @@
       }
 
       function codexTier(cat) {
-        if (cat.key === 'ew') return 4;
-        if (cat.key === 'extinct') return 3;
-        return cat.key === 'animal1' || cat.key === 'plant1' ? 1 : 2;
+        return window.BioCards ? window.BioCards.tierOf(cat.key) : 2;
       }
 
       function codexParticles() {
@@ -1372,7 +1348,7 @@
         var media = slot.img
           ? '<img src="' + escapeHtml(slot.img) + '" alt="" loading="lazy">'
           : '<div class="codex-noimg">?</div>';
-        return '<div class="codex-card tier' + tier + (owned ? '' : ' locked') + '" title="' +
+        return '<div class="codex-card bio-card tier' + tier + (owned ? '' : ' locked') + '" title="' +
                escapeHtml(slot.sci || '') + '">' + media + badge +
                (tier === 3 ? codexParticles() : '') +
                '<div class="codex-name">' + escapeHtml(slot.name) + '</div></div>';
@@ -1820,7 +1796,7 @@
           if (card) {
             var lv = window.BioCollection ? window.BioCollection.level(key) : 0;
             var ov = window.BioCollection ? window.BioCollection.overflow(key) : 0;
-            slots += '<button class="slot filled tier' + card.tier + '" data-slot="' + i + '" data-key="' + key + '">' +
+            slots += '<button class="slot bio-card filled tier' + card.tier + '" data-slot="' + i + '" data-key="' + key + '">' +
                        '<img src="' + card.img + '" alt="">' +
                        '<span class="slot-name">' + card.name + '</span>' +
                        '<span class="slot-lv">Lv.' + lv + ' · ' + ov + '/10</span>' +
@@ -2067,7 +2043,7 @@
             var c = CARD_MAP[k];
             var lv = window.BioCollection.level(k);
             var ov = window.BioCollection.overflow(k);
-            return '<button class="pick-card tier' + c.tier + '" data-key="' + k + '">' +
+            return '<button class="pick-card bio-card tier' + c.tier + '" data-key="' + k + '">' +
                      '<img src="' + c.img + '" alt="">' +
                      '<span class="pick-name">' + c.name + '</span>' +
                      '<span class="pick-lv">Lv.' + lv + ' · ' + ov + '/10</span>' +

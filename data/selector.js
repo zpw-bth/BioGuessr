@@ -53,10 +53,14 @@
       })(),
       search: '',
       speciesGuess: '',
-      locked: false
+      locked: false,
+      simple: false,
+      choices: [],
+      onPick: null
     };
 
     root.classList.add('biosel');
+    if (opts.size) root.classList.add('biosel-' + opts.size);
     root.innerHTML =
       '<div class="biosel-crumb"></div>' +
       '<div class="biosel-search"><input type="text" placeholder="' +
@@ -154,6 +158,16 @@
     }
 
     function render() {
+      if (state.simple) {
+        el.options.innerHTML = state.choices.map(function (o) {
+          return '<li><button class="biosel-option biosel-choice" type="button" data-choice="' +
+            esc(o.id) + '"' + (state.locked ? ' disabled' : '') + '>' +
+            '<span class="biosel-name">' + esc(o.name) + '</span>' +
+            '<span class="biosel-meta">' + esc(o.sci || '种') + '</span></button></li>';
+        }).join('');
+        el.submit.disabled = true;
+        return;
+      }
       renderCrumb();
       if (state.search.trim()) renderSearch(); else renderOptions();
       el.search.value = state.search;
@@ -184,8 +198,13 @@
     });
 
     el.options.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-id],[data-species]');
+      var b = e.target.closest('[data-id],[data-species],[data-choice]');
       if (!b || state.locked) return;
+      var choice = b.getAttribute('data-choice');
+      if (choice && state.simple && typeof state.onPick === 'function') {
+        state.onPick(choice);
+        return;
+      }
       var spId = b.getAttribute('data-species');
       if (spId) {
         var sp = bySpeciesId[spId];
@@ -236,6 +255,10 @@
     el.submit.addEventListener('click', submit);
 
     function reset() {
+      state.simple = false;
+      state.choices = [];
+      state.onPick = null;
+      root.classList.remove('simple');
       state.current = 'root';
       state.search = '';
       state.speciesGuess = '';
@@ -245,6 +268,22 @@
 
     function setLocked(v) {
       state.locked = !!v;
+      render();
+    }
+
+    function setChoices(list, onPick) {
+      state.simple = true;
+      state.choices = Array.isArray(list) ? list.slice() : [];
+      state.onPick = typeof onPick === 'function' ? onPick : null;
+      root.classList.add('simple');
+      render();
+    }
+
+    function setTaxonomy() {
+      state.simple = false;
+      state.choices = [];
+      state.onPick = null;
+      root.classList.remove('simple');
       render();
     }
 
@@ -262,6 +301,8 @@
     return {
       reset: reset,
       setLocked: setLocked,
+      setChoices: setChoices,
+      setTaxonomy: setTaxonomy,
       getSelection: getSelection,
       render: render,
       root: root

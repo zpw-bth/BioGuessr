@@ -14,6 +14,7 @@
 | `window.BioExtinctEffect` | `data/extinct_effect.js` | 灭绝物种非阻塞遭遇特效 |
 | `window.BioNameSort` | `data/name_sort.js` | 中文/拉丁名排序 |
 | `window.BioSelector` | `data/selector.js` | 共享分类选择器组件，爬塔已接入 |
+| `window.BioCards` | `data/cards.js` | category → tier 映射；卡牌 tier 统一为 1–4 |
 | `window.BioTreeExt` | `data/tree_ext.js` | 动态扩展树（export 引入） |
 | `window.CLOUD_CONFIG` | `data/cloud_config.js` | Supabase URL / anon key |
 
