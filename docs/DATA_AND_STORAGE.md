@@ -165,7 +165,12 @@ party_sweep
 score_leaderboard()          -- profiles.score
 submit_tower_score(p_floor)  -- 仅登录；只保留最高层
 tower_leaderboard()          -- 前 50
+public_profile(p_uid)        -- 公开头像/头衔/积分/装备
 ```
+
+### 玩家主页
+
+`user.html?uid=<uid>` 使用 `public_profile` 展示其他玩家的头像、昵称、头衔、积分和装备卡牌；不展示 UID。排行榜和好友列表的用户名/头像都链接到这里。
 
 ## SQL 执行顺序
 
@@ -177,6 +182,7 @@ tower_leaderboard()          -- 前 50
 3. supabase/friends_daily.sql
 4. supabase/party.sql
 5. supabase/rankings.sql
+6. supabase/public_profiles.sql（头像/头衔/装备资料与头像榜单）
 ```
 
 已有环境只补缺的：

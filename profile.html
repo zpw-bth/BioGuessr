@@ -1054,8 +1054,19 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 10px 2px; border-bottom: 1.5px solid #e2ded2;
   }
-  .friend-row strong { display: block; font-size: 14px; }
-  .friend-row span { font-size: 11px; color: var(--muted); }
+  .friend-avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex: none; overflow: hidden;
+    display: grid; place-items: center; background: #e8e3d5; color: #fff;
+    font-size: 13px; font-weight: 900; text-decoration: none;
+  }
+  .friend-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .friend-main { flex: 1; min-width: 0; }
+  .friend-main strong, .friend-main a.friend-name {
+    display: block; font-size: 14px; color: var(--ink); text-decoration: none;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .friend-main a.friend-name:hover { text-decoration: underline; }
+  .friend-main span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
   .friend-actions { display: flex; gap: 6px; }
   .friend-actions .btn, .friend-row .btn.small { width: auto; margin: 0; padding: 6px 11px; font-size: 12px; }
 
@@ -1545,8 +1556,7 @@
                 resultEl.innerHTML = '<p class="hint">这是你自己</p>';
                 return;
               }
-              resultEl.innerHTML = '<div class="friend-row"><div><strong>' +
-                escapeHtml(p.name || '观察员') + '</strong><span>UID ' + p.uid + '</span></div>' +
+              resultEl.innerHTML = '<div class="friend-row">' + personBlock(p) +
                 '<button class="btn small" data-add-friend="' + p.uid + '">添加好友</button></div>';
               resultEl.querySelector('[data-add-friend]').addEventListener('click', function (e) {
                 var btn = e.currentTarget;
@@ -1577,21 +1587,39 @@
 
         reqEl.innerHTML = '<p class="hint">加载中…</p>';
         listEl.innerHTML = '<p class="hint">加载中…</p>';
+
+        function personBlock(p) {
+          var name = p.name || '观察员';
+          var href = p.uid != null ? 'user.html?uid=' + encodeURIComponent(p.uid) : '';
+          var avatar = p.avatar
+            ? '<img src="' + escapeHtml(p.avatar) + '" alt="">'
+            : escapeHtml(initialOf(name));
+          var avatarHtml = href
+            ? '<a class="friend-avatar" href="' + href + '" style="background:' + colorFor(name) + '">' + avatar + '</a>'
+            : '<span class="friend-avatar" style="background:' + colorFor(name) + '">' + avatar + '</span>';
+          var nameHtml = href
+            ? '<a class="friend-name" href="' + href + '">' + escapeHtml(name) + '</a>'
+            : '<strong>' + escapeHtml(name) + '</strong>';
+          var meta = [];
+          if (p.title) meta.push(p.title);
+          if (p.score != null) meta.push('积分 ' + p.score);
+          return avatarHtml + '<div class="friend-main">' + nameHtml +
+            (meta.length ? '<span>' + escapeHtml(meta.join(' · ')) + '</span>' : '') + '</div>';
+        }
+
         window.BioCloud.rpc('friend_overview', {}).then(function (data) {
           data = data || {};
           var requests = data.requests || [];
           var friends = data.friends || [];
           reqEl.innerHTML = requests.length ? requests.map(function (r) {
-            return '<div class="friend-row"><div><strong>' + escapeHtml(r.name || '观察员') +
-              '</strong><span>UID ' + r.uid + '</span></div>' +
+            return '<div class="friend-row">' + personBlock(r) +
               '<div class="friend-actions">' +
               '<button class="btn small" data-request="' + r.uid + '" data-accept="1">同意</button>' +
               '<button class="btn ghost small" data-request="' + r.uid + '" data-accept="0">拒绝</button>' +
               '</div></div>';
           }).join('') : '<p class="hint">暂无好友申请</p>';
           listEl.innerHTML = friends.length ? friends.map(function (f) {
-            return '<div class="friend-row"><div><strong>' + escapeHtml(f.name || '观察员') +
-              '</strong><span>UID ' + f.uid + '</span></div></div>';
+            return '<div class="friend-row">' + personBlock(f) + '</div>';
           }).join('') : '<p class="hint">还没有好友</p>';
         }).catch(function (err) {
           reqEl.innerHTML = '<p class="hint">' + escapeHtml(err.message || '加载失败') + '</p>';

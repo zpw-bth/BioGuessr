@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioGuessr · 玩家主页</title>
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<style>
+  :root { --bg:#f4f2ec; --paper:#fff; --ink:#16160f; --muted:#6f6d63; --line:#16160f; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  .app { max-width:760px; margin:0 auto; padding:20px 22px 44px; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+  .back { border:2.5px solid var(--line); background:var(--paper); color:var(--ink); border-radius:999px; padding:7px 14px; text-decoration:none; font-weight:800; font-size:12px; }
+  .card { background:var(--paper); border:2.5px solid var(--line); border-radius:18px; padding:26px; }
+  .hero { text-align:center; }
+  .avatar { width:104px; height:104px; border-radius:50%; margin:0 auto 14px; display:grid; place-items:center; overflow:hidden; background:#e8e3d5; border:2.5px solid var(--line); color:#fff; font-size:42px; font-weight:900; }
+  .avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hero h1 { margin:0; font-size:28px; letter-spacing:-.5px; }
+  .title { margin:8px 0 0; }
+  .title-badge { display:inline-flex; align-items:center; justify-content:center; min-width:66px; padding:3px 10px; border:1.5px solid #c9c4b6; border-radius:999px; background:#f3f0e7; font-size:11px; font-weight:800; }
+  .title-badge.admin { background:var(--ink); border-color:var(--ink); color:#fbfaf6; }
+  .title-badge.dev { border:0; border-radius:0; background:#224b36; color:#f6f4ec; }
+  .score { margin:18px auto 0; max-width:240px; border:2px solid var(--line); border-radius:12px; padding:10px 14px; }
+  .score span { display:block; font-size:10px; color:var(--muted); letter-spacing:1px; font-weight:800; }
+  .score strong { display:block; margin-top:2px; font-size:30px; font-variant-numeric:tabular-nums; }
+  h2 { margin:26px 0 10px; font-size:16px; }
+  .gear { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; }
+  .gear-card { border:1.5px solid #d8d4c7; border-radius:10px; overflow:hidden; background:#faf8f2; }
+  .gear-card.tier1 { border-color:#3f6fb5; box-shadow:0 0 7px rgba(63,111,181,.25); }
+  .gear-card.tier2 { border-color:#3a7d5c; box-shadow:0 0 6px rgba(58,125,92,.16); }
+  .gear-card.tier3 { border-color:#c9d0d6; box-shadow:0 0 8px rgba(205,216,226,.5); }
+  .gear-card.tier4 { border-color:#8f3733; box-shadow:0 0 8px rgba(143,55,51,.4); }
+  .gear-card img { display:block; width:100%; aspect-ratio:3/4; object-fit:cover; }
+  .gear-card .name { padding:4px 3px; font-size:9px; font-weight:800; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-top:1px solid #e2ded2; }
+  .empty { color:var(--muted); font-size:12px; padding:12px 0; }
+  .actions { margin-top:20px; display:flex; gap:8px; }
+  .btn { display:block; width:100%; border:2px solid var(--line); border-radius:9px; padding:10px; text-align:center; text-decoration:none; font-family:inherit; font-size:13px; font-weight:800; background:var(--ink); color:#f4f2ec; }
+  .btn.ghost { background:var(--paper); color:var(--ink); }
+  .msg { padding:50px 20px; text-align:center; color:var(--muted); font-size:13px; line-height:1.8; }
+  .msg a { color:#1f6f9f; font-weight:800; }
+  @media (max-width:560px) { .app { padding:14px 12px 32px; } .card { padding:20px 16px; } .gear { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="back" href="javascript:history.back()">← 返回</a>
+  </header>
+  <div class="card" id="card">
+    <div class="msg">加载中…</div>
+  </div>
+</div>
+<script src="data/cloud_config.js"></script>
+<script src="data/cloud.js"></script>
+<script src="data/codex.js"></script>
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search || '');
+  var uid = Number(params.get('uid'));
+  var root = document.getElementById('card');
+
+  var CARD_MAP = (function () {
+    var map = {};
+    var cats = (window.CODEX_DATA && window.CODEX_DATA.categories) || [];
+    cats.forEach(function (cat) {
+      var tier = cat.key === 'ew' ? 4 : cat.key === 'extinct' ? 3 :
+        (cat.key === 'animal1' || cat.key === 'plant1') ? 1 : 2;
+      (cat.slots || []).forEach(function (slot) {
+        if (!slot || !slot.sci) return;
+        map[slot.sci.toLowerCase()] = {
+          key: slot.sci.toLowerCase(), name: slot.name || '', img: slot.img || '',
+          tier: tier, label: cat.label || ''
+        };
+      });
+    });
+    return map;
+  })();
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function colorFor(name) {
+    var palette = ['#3a7d5c', '#b06a3b', '#5b6fb0', '#8a5ca8', '#a8455e', '#3f8a8a'];
+    var h = 0; name = String(name || '');
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return palette[h % palette.length];
+  }
+  function initial(name) { return String(name || '?').trim().slice(0, 1) || '?'; }
+  function titleHTML(title, role) {
+    var text = title || (role === 'dev' ? '开发者' : role === 'admin' ? '管理员' : '观察员');
+    var cls = text === '开发者' ? 'dev' : text === '管理员' ? 'admin' : '';
+    return '<span class="title-badge ' + cls + '">' + esc(text) + '</span>';
+  }
+  function avatarHTML(avatar, name) {
+    if (avatar) return '<div class="avatar"><img src="' + esc(avatar) + '" alt=""></div>';
+    return '<div class="avatar" style="background:' + colorFor(name) + '">' + esc(initial(name)) + '</div>';
+  }
+  function showMessage(html) { root.innerHTML = '<div class="msg">' + html + '</div>'; }
+
+  if (!uid) {
+    showMessage('缺少玩家 UID。<br><a href="index.html">返回首页</a>');
+    return;
+  }
+  if (!window.BioCloud || !window.BioCloud.enabled) {
+    showMessage('云服务未配置，无法查看玩家主页。');
+    return;
+  }
+  if (!window.BioCloud.hasSession || !window.BioCloud.hasSession()) {
+    showMessage('请先登录后查看玩家主页。<br><a href="index.html">返回首页</a>');
+    return;
+  }
+
+  var myUid = null;
+  try { myUid = JSON.parse(localStorage.getItem('bioguessr_user_v1') || '{}').uid; } catch (e) {}
+  var isSelf = myUid != null && String(myUid) === String(uid);
+
+  window.BioCloud.rpc('public_profile', { p_uid: uid }).then(function (p) {
+    if (!p) { showMessage('找不到这个玩家。'); return; }
+    var equipped = Array.isArray(p.equipped) ? p.equipped : [];
+    var cards = equipped.slice(0, 5).map(function (key) {
+      var card = CARD_MAP[String(key).toLowerCase()];
+      if (!card) return '';
+      var media = card.img ? '<img src="' + esc(card.img) + '" alt="">' : '';
+      return '<div class="gear-card tier' + card.tier + '">' + media +
+        '<div class="name">' + esc(card.name) + '</div></div>';
+    }).join('');
+    root.innerHTML =
+      '<div class="hero">' + avatarHTML(p.avatar, p.name) +
+        '<h1>' + esc(p.name || '观察员') + '</h1>' +
+        '<div class="title">' + titleHTML(p.title, p.role) + '</div>' +
+        '<div class="score"><span>积分</span><strong>' + (Number(p.score) || 0) + '</strong></div>' +
+      '</div>' +
+      '<h2>装备卡牌</h2>' +
+      '<div class="gear">' + (cards || '<div class="empty">暂无装备卡牌</div>') + '</div>' +
+      '<div class="actions">' +
+        (isSelf ? '<a class="btn" href="profile.html">进入个人中心</a>' : '') +
+        '<a class="btn ghost" href="javascript:history.back()">返回</a>' +
+      '</div>';
+  }).catch(function (err) {
+    showMessage('加载失败：' + esc(err && err.message ? err.message : '请稍后重试') +
+      '<br><span style="font-size:10px">如果刚部署，请先执行 supabase/public_profiles.sql</span>');
+  });
+})();
+</script>
+</body>
+</html>

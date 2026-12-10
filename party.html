@@ -67,6 +67,16 @@
   }
   .friend-row .who strong { display: block; font-size: 14px; }
   .friend-row .who span { font-size: 11px; color: var(--muted); }
+  .friend-row .who { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .friend-row .who > .who-body { min-width: 0; }
+  .friend-avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex: none; overflow: hidden;
+    display: grid; place-items: center; background: #e8e3d5; color: #fff;
+    font-size: 12px; font-weight: 900; text-decoration: none;
+  }
+  .friend-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .friend-name { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 800; display: block; }
+  .friend-name:hover { text-decoration: underline; }
   .friend-row.friend-empty { border-bottom: 0; }
 
   .uid-row { display: flex; gap: 8px; margin-top: 14px; }
@@ -279,11 +289,21 @@
           return;
         }
         els.friendList.innerHTML = S.friends.map(function (f) {
+          var name = f.name || '观察员';
+          var href = 'user.html?uid=' + encodeURIComponent(f.uid);
+          var avatar = f.avatar
+            ? '<img src="' + esc(f.avatar) + '" alt="">'
+            : esc(name.slice(0, 1));
+          var meta = [];
+          if (f.title) meta.push(f.title);
+          if (f.score != null) meta.push('积分 ' + f.score);
           return '<div class="friend-row">' +
-            '<div class="who"><strong>' + esc(f.name || '观察员') + '</strong>' +
-            '<span>UID ' + esc(f.uid) + '</span></div>' +
+            '<a class="friend-avatar" href="' + href + '">' + avatar + '</a>' +
+            '<div class="who"><div class="who-body"><a class="friend-name" href="' + href + '">' +
+            esc(name) + '</a>' + (meta.length ? '<span>' + esc(meta.join(' · ')) + '</span>' : '') +
+            '</div></div>' +
             '<button class="btn small" type="button" data-invite="' + esc(f.uid) + '"' +
-            ' data-name="' + esc(f.name || '观察员') + '">邀请</button>' +
+            ' data-name="' + esc(name) + '">邀请</button>' +
             '</div>';
         }).join('');
       }

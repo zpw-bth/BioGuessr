@@ -372,10 +372,16 @@
   .rank-row {
     display: grid; grid-template-columns: 34px 1fr auto; gap: 8px;
     padding: 6px 8px; border-bottom: 1px solid #e7e3d8; font-size: 13px;
+    align-items: center;
   }
   .rank-row.me { background: #eef5ee; font-weight: 800; }
   .rank-row .rank { color: var(--muted); font-variant-numeric: tabular-nums; }
   .rank-row .score { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rank-player { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .rank-avatar { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #e8e3d5; color: #fff; font-size: 9px; font-weight: 900; flex: none; }
+  .rank-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rank-name { color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank-name:hover { text-decoration: underline; }
 
   .result-card .submit { margin-top: 20px; }
 
@@ -1260,14 +1266,30 @@
         maybeLoadGenera(id);
       }
 
+      function rankColor(name) {
+        var palette = ['#3a7d5c', '#b06a3b', '#5b6fb0', '#8a5ca8', '#a8455e', '#3f8a8a'];
+        var h = 0; name = String(name || '?');
+        for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+        return palette[h % palette.length];
+      }
+      function rankInitial(name) {
+        return String(name || '?').trim().slice(0, 1) || '?';
+      }
       function dailyRankRows(rows, myUid) {
         rows = Array.isArray(rows) ? rows.slice(0, 10) : [];
         if (!rows.length) return '<p class="result-line">今天还没有人上榜</p>';
         return rows.map(function (r) {
           var me = myUid != null && Number(r.uid) === Number(myUid);
+          var name = r.name || '观察员';
+          var avatar = r.avatar
+            ? '<span class="rank-avatar"><img src="' + escapeHtml(r.avatar) + '" alt=""></span>'
+            : '<span class="rank-avatar" style="background:' + rankColor(name) + '">' + escapeHtml(rankInitial(name)) + '</span>';
+          var nameHtml = r.uid != null
+            ? '<a class="rank-name" href="user.html?uid=' + encodeURIComponent(r.uid) + '">' + escapeHtml(name) + '</a>'
+            : '<span class="rank-name">' + escapeHtml(name) + '</span>';
           return '<div class="rank-row' + (me ? ' me' : '') + '">' +
             '<span class="rank">#' + r.rank + '</span>' +
-            '<span>' + escapeHtml(r.name || '观察员') + ' · UID ' + r.uid + '</span>' +
+            '<span class="rank-player">' + avatar + nameHtml + '</span>' +
             '<span class="score">' + r.score + '</span>' +
           '</div>';
         }).join('');

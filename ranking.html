@@ -29,16 +29,19 @@
   .tbl .r1 { color: #9a7114; } .tbl .r2 { color: #74777b; } .tbl .r3 { color: #9a5a35; }
   .tbl .num { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
   .tbl tr.me td { background: #eef7fc; }
-  .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .avatar { width: 25px; height: 25px; border-radius: 50%; background: #e8e3d5; display: grid; place-items: center; font-size: 11px; font-weight: 900; flex: none; }
-  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .uid { font-size: 9.5px; color: var(--muted); margin-left: 4px; }
+  .who { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #e8e3d5; display: grid; place-items: center; font-size: 12px; font-weight: 900; flex: none; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .who-body { min-width: 0; }
+  .name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); text-decoration: none; font-weight: 800; }
+  a.name:hover { text-decoration: underline; }
+  .title-line { display: block; margin-top: 2px; font-size: 9.5px; color: var(--muted); font-weight: 700; }
   .empty { padding: 38px 16px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.8; }
   .empty a { color: var(--blue); font-weight: 800; }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 11px; color: var(--muted); font-size: 10.5px; }
   .refresh { border: 1.5px solid #cfc9bb; background: var(--paper); color: var(--ink); border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; }
   .msg { padding: 30px 16px; text-align: center; color: var(--muted); font-size: 12.5px; }
-  @media (max-width: 600px) { .app { padding: 14px 13px 32px; } .tbl th, .tbl td { padding: 9px 9px; } .uid { display: none; } }
+  @media (max-width: 600px) { .app { padding: 14px 13px 32px; } .tbl th, .tbl td { padding: 9px 9px; } }
 </style>
 </head>
 <body>
@@ -125,11 +128,16 @@
       var isMe = me != null && String(r.uid) === String(me);
       var name = r.name || '观察员';
       var score = type === 'tower' ? Number(r.floor) || 0 : Number(r.score) || 0;
+      var avatar = r.avatar
+        ? '<span class="avatar"><img src="' + esc(r.avatar) + '" alt=""></span>'
+        : '<span class="avatar">' + esc(name.slice(0, 1)) + '</span>';
+      var nameHtml = r.uid != null
+        ? '<a class="name" href="user.html?uid=' + encodeURIComponent(r.uid) + '">' + esc(name) + '</a>'
+        : '<span class="name">' + esc(name) + '</span>';
+      var meta = r.title ? '<span class="title-line">' + esc(r.title) + '</span>' : '';
       html += '<tr' + (isMe ? ' class="me"' : '') + '>' +
         '<td class="r' + cls + '">' + (rank || '-') + '</td>' +
-        '<td><div class="who"><span class="avatar">' + esc(name.slice(0, 1)) + '</span>' +
-        '<span class="name">' + esc(name) + '</span>' +
-        (r.uid != null ? '<span class="uid">UID ' + esc(r.uid) + '</span>' : '') + '</div></td>' +
+        '<td><div class="who">' + avatar + '<span class="who-body">' + nameHtml + meta + '</span></div></td>' +
         '<td class="num">' + score + '</td></tr>';
     });
     els.list.innerHTML = html + '</tbody></table>';
@@ -150,7 +158,7 @@
     else { fn = 'tower_leaderboard'; args = {}; }
     window.BioCloud.rpc(fn, args).then(render).catch(function (err) {
       empty('排行榜暂时不可用。<br>' + esc(err && err.message ? err.message : '请稍后刷新') +
-        '<br><span style="font-size:10px">如果刚部署，请先执行 supabase/rankings.sql</span>');
+        '<br><span style="font-size:10px">如果刚部署，请先执行 supabase/rankings.sql 和 public_profiles.sql</span>');
     });
   }
   els.refresh.addEventListener('click', load);
