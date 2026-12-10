@@ -43,11 +43,25 @@
     return out;
   }
 
+  var childrenCache = new WeakMap();
+  function childrenIndex(tree) {
+    var cached = childrenCache.get(tree);
+    if (cached) return cached;
+    var index = {};
+    Object.keys(tree).forEach(function (id) {
+      var p = tree[id].parent;
+      if (p) (index[p] || (index[p] = [])).push(id);
+    });
+    childrenCache.set(tree, index);
+    return index;
+  }
+
   function childrenOf(tree, id, sortMode) {
     var root = id === 'root';
-    var ids = Object.keys(tree).filter(function (k) {
-      return root ? tree[k].parent === null : tree[k].parent === id;
-    });
+    var index = childrenIndex(tree);
+    var ids = root
+      ? Object.keys(tree).filter(function (k) { return tree[k].parent === null; })
+      : (index[id] || []).slice();
     if (sortMode === 'obs') {
       ids.sort(function (a, b) {
         var d = (tree[b].obs || 0) - (tree[a].obs || 0);
