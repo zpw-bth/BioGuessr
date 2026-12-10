@@ -42,6 +42,14 @@
     var bySpeciesId = {};
     species.forEach(function (sp) { bySpeciesId[sp.id] = sp; });
 
+    function rebuildChildren() {
+      children = {};
+      Object.keys(tree).forEach(function (id) {
+        var parent = tree[id].parent || 'root';
+        (children[parent] || (children[parent] = [])).push(id);
+      });
+    }
+
     var state = {
       current: 'root',
       sort: (function () {
@@ -303,6 +311,11 @@
       render();
     }
 
+    function refresh() {
+      rebuildChildren();
+      render();
+    }
+
     function getSelection() {
       var isGenus = state.current !== 'root' && tree[state.current] &&
         tree[state.current].rank === '属';
@@ -323,6 +336,7 @@
       setTaxonomy: setTaxonomy,
       getSelection: getSelection,
       render: render,
+      refresh: refresh,
       root: root
     };
   }

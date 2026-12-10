@@ -80,141 +80,38 @@
     gap: 22px;
   }
 
-  /* 左侧选择器 */
-  .selector {
+  /* 左侧选择器：共享组件挂载点，宽度由 .board 的 380px 列决定 */
+  .selector-wrap {
     display: flex;
     flex-direction: column;
+    min-width: 0;
     min-height: 0;
-    background: var(--paper);
-    border: 2.5px solid var(--line);
-    border-radius: 16px;
-    overflow: hidden;
   }
 
-  .breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px;
-    padding: 14px 16px;
-    border-bottom: 2px solid var(--line);
-    font-size: 13px;
-    line-height: 1.9;
+  .selector-wrap > .biosel {
+    flex: 1 1 auto;
+    min-height: 0;
   }
 
-  .crumb {
-    border: none;
-    background: none;
-    padding: 1px 4px;
-    border-radius: 5px;
-    font-family: inherit;
-    font-size: 13px;
+  .selector-note {
+    margin: 8px 2px 0;
+    font-size: 12px;
+    font-weight: 700;
     color: var(--muted);
-    cursor: pointer;
-    transition: background .12s ease, color .12s ease;
   }
-  .crumb:hover { background: #efece4; color: var(--ink); }
-  .crumb.current { color: var(--ink); font-weight: 800; }
 
-  .crumb-sep { color: #cbc7ba; font-size: 12px; }
+  /* 桌面端让组件列表填满卡片高度；窄屏沿用 selector.css 的 46vh 上限 */
+  @media (min-width: 821px) {
+    .selector-wrap .biosel-options {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
+    }
+  }
 
-  .search-wrap { padding: 10px 12px 2px; }
-
-  .search {
-    width: 100%;
-    padding: 11px 13px;
-    border: 2px solid var(--line);
-    border-radius: 10px;
-    background: #fff;
-    font-family: inherit;
-    font-size: 14px;
-    color: var(--ink);
-    transition: box-shadow .15s ease, border-color .15s ease;
-  }
-  .search::placeholder { color: #a9a698; }
-  .search:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px rgba(58,125,92,.18);
-  }
-  .search.species-mode {
-    border-color: var(--amber);
-    box-shadow: 0 0 0 4px rgba(200,134,47,.16);
-  }
-  .sort-row { display: flex; gap: 6px; padding: 6px 12px 0; }
-  .sort-btn {
-    border: 1.5px solid #d8d4c8; background: #fff; color: var(--muted);
-    border-radius: 999px; padding: 3px 9px; font-family: inherit; font-size: 11px;
-    font-weight: 700; cursor: pointer;
-  }
-  .sort-btn.active { border-color: var(--line); background: var(--ink); color: #f4f2ec; }
-  .species-wrap { padding: 0 12px 8px; }
-  .sp-input {
-    width: 100%; padding: 9px 11px; border: 2px solid var(--amber); border-radius: 8px;
-    font-family: inherit; font-size: 13px; background: #fff; color: var(--ink);
-  }
-  .selector.simple .breadcrumb,
-  .selector.simple .search-wrap,
-  .selector.simple .sort-row,
-  .selector.simple .species-wrap,
-  .selector.simple .selector-foot { display: none; }
-  .selector.simple .options { padding: 12px; gap: 8px; }
-  .simple-choice { min-height: 44px; }
-  .simple-choice small { display: block; font-size: 10px; color: var(--muted); font-style: italic; }
   .stage-loading {
     position: absolute; inset: 0; display: grid; place-items: center;
     font-size: 13px; font-weight: 700; color: var(--muted); background: rgba(244,242,236,.72);
-  }
-
-  .options {
-    list-style: none;
-    margin: 0;
-    padding: 12px;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    padding: 15px 17px;
-    border: 2px solid transparent;
-    border-radius: 11px;
-    background: #f7f5ef;
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 700;
-    text-align: left;
-    cursor: pointer;
-    transition: transform .13s ease, background .13s ease, border-color .13s ease;
-  }
-  .option:hover {
-    background: var(--paper);
-    border-color: var(--line);
-    transform: translateX(3px);
-  }
-  .option .rank {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: var(--muted);
-    border: 1.5px solid #dcd8cc;
-    border-radius: 5px;
-    padding: 1px 6px;
-    flex: none;
-  }
-
-  .selector-foot {
-    padding: 14px 16px 16px;
-    border-top: 2px solid var(--line);
   }
 
   .submit {
@@ -438,7 +335,6 @@
       gap: 16px;
     }
     .stage { order: -1; border-radius: 14px; }
-    .options { max-height: 46vh; }
     .stage .fallback { font-size: 96px; }
   }
 </style>
@@ -447,6 +343,7 @@
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="assets/css/extinct-encounter.css">
+<link rel="stylesheet" href="assets/css/selector.css">
 <link rel="stylesheet" href="assets/css/titles.css">
 </head>
 <body>
@@ -457,22 +354,9 @@
     </header>
 
     <main class="board">
-      <section class="selector" aria-label="分类选择器">
-        <div class="breadcrumb" id="breadcrumb"></div>
-        <div class="search-wrap">
-          <input class="search" id="searchInput" type="text" placeholder="搜索分类或物种…" autocomplete="off">
-        </div>
-        <div class="sort-row">
-          <button class="sort-btn active" data-sort="initial">首字母</button>
-          <button class="sort-btn" data-sort="obs">观察量</button>
-        </div>
-        <ul class="options" id="options"></ul>
-        <div class="species-wrap" id="speciesWrap" hidden>
-          <input class="sp-input" id="speciesInput" type="text" placeholder="种名（可选，+200）" autocomplete="off">
-        </div>
-        <div class="selector-foot">
-          <button class="submit" id="submitBtn" disabled>确认这个分类</button>
-        </div>
+      <section class="selector-wrap" aria-label="分类选择器">
+        <div id="selectorRoot"></div>
+        <p class="selector-note" id="selectorNote" hidden>正在加载属…</p>
       </section>
 
       <section class="stage" id="stage" aria-label="待猜图片"></section>
@@ -535,6 +419,7 @@
   <script src="data/cloud_config.js"></script>
   <script src="data/cloud.js"></script>
   <script src="data/name_sort.js"></script>
+  <script src="data/selector.js"></script>
   <script src="data/codex.js"></script>
   <script src="data/protected.js"></script>
   <script src="data/extinct_effect.js"></script>
@@ -548,16 +433,19 @@
         document.body.innerHTML = '<p style="padding:40px;font-family:sans-serif">缺少 data/tree.js，请先运行 tools/build_tree.py</p>';
         return;
       }
+      if (!window.BioSelector) {
+        document.body.innerHTML = '<p style="padding:40px;font-family:sans-serif">缺少 data/selector.js</p>';
+        return;
+      }
 
       var TREE = DATA.tree;
       var SPECIES = DATA.species;
       var escapeHtml = window.BioUtil.escapeHtml;
-      var formatObs = window.BioUtil.formatObs;
       var baseScoreForLevels = window.BioUtil.baseScore;
       var timeFactor = window.BioUtil.timeFactor;
       var simpleTimeFactor = window.BioUtil.simpleTimeFactor;
       var lineageIds = function (id) { return window.BioUtil.lineageIds(TREE, id); };
-      var childrenOf = function (id) { return window.BioUtil.childrenOf(TREE, id, selectorSort); };
+      var childrenOf = function (id) { return window.BioUtil.childrenOf(TREE, id); };
       if (window.BioTreeExt) window.BioTreeExt.load(TREE);
 
       var params = new URLSearchParams(location.search || '');
@@ -565,12 +453,6 @@
                  (params.get('mode') === 'single' ? 'single' : 'multi');
       var DIFF = MODE === 'daily' ? 'hard' :
         (params.get('diff') === 'simple' ? 'simple' : 'hard');
-      var selectorSort = (function () {
-        try {
-          var s = localStorage.getItem('bioguessr_selector_sort');
-          return s === 'obs' || s === 'initial' ? s : 'initial';
-        } catch (e) { return 'initial'; }
-      })();
       var TOTAL_ROUNDS = MODE === 'daily' ? 5 :
         Math.max(1, parseInt(params.get('rounds') || '5', 10) || 5);
       var DAILY_KEY = 'bioguessr_daily_v1';
@@ -578,6 +460,7 @@
       var state = {
         answer: null,
         current: 'root',
+        speciesGuess: '',
         round: 0,
         options: [],
         choice: null,
@@ -650,14 +533,8 @@
       if (MODE === 'daily') state.dailyPool = buildDailyPool();
 
       var els = {
-        selector: document.querySelector('.selector'),
-        breadcrumb: document.getElementById('breadcrumb'),
-        options: document.getElementById('options'),
-        searchInput: document.getElementById('searchInput'),
-        speciesWrap: document.getElementById('speciesWrap'),
-        speciesInput: document.getElementById('speciesInput'),
-        sortBtns: document.querySelectorAll('.sort-btn'),
-        submit: document.getElementById('submitBtn'),
+        selectorRoot: document.getElementById('selectorRoot'),
+        selectorNote: document.getElementById('selectorNote'),
         stage: document.getElementById('stage'),
         roundLabel: document.getElementById('roundLabel'),
         result: document.getElementById('result'),
@@ -684,15 +561,28 @@
         lightboxImg: document.getElementById('lightboxImg')
       };
 
-      /* ---------------- 分类工具 ---------------- */
-      function obsOf(id) {
-        if (id && id.indexOf('species:') === 0) {
-          var sp = SPECIES.find(function (s) { return s.id === id.slice(8); });
-          return sp && TREE[sp.genus] ? (TREE[sp.genus].obs || 0) : 0;
+      /* ---------------- 共享分类选择器 ---------------- */
+      var selectorUI = window.BioSelector.create(els.selectorRoot, {
+        tree: TREE,
+        species: SPECIES,
+        submitText: '确认这个分类',
+        onChange: function (sel) {
+          var moved = sel.id !== state.current;
+          state.current = sel.id;
+          state.speciesGuess = sel.species;
+          if (moved) {
+            if (state.loadingFamily && state.loadingFamily !== sel.id) setSelectorNote('');
+            maybeLoadGenera(sel.id);
+          }
+        },
+        onSubmit: function (sel) {
+          state.current = sel.id;
+          state.speciesGuess = sel.species;
+          submitGuess();
         }
-        return TREE[id] ? (TREE[id].obs || 0) : 0;
-      }
+      });
 
+      /* ---------------- 分类工具 ---------------- */
       function answerLineageIds(sp) {
         return lineageIds(sp.genus).concat(['species:' + sp.id]);
       }
@@ -710,32 +600,6 @@
       }
 
       /* ---------------- 渲染：选择器 ---------------- */
-      function renderBreadcrumb() {
-        var ids = state.current === 'root' ? [] : lineageIds(state.current);
-        var html = '<button class="crumb" data-id="root">生物</button>';
-        ids.forEach(function (id) {
-          html += '<span class="crumb-sep">›</span>';
-          html += '<button class="crumb' + (id === state.current ? ' current' : '') + '" data-id="' + id + '">' +
-                  TREE[id].name + '</button>';
-        });
-        els.breadcrumb.innerHTML = html;
-      }
-
-      function renderOptions() {
-        var ids = childrenOf(state.current);
-        if (!ids.length) {
-          els.options.innerHTML = '<li style="padding:16px;color:#8a8779;font-size:14px">已到最低层级</li>';
-          return;
-        }
-        els.options.innerHTML = ids.map(function (id) {
-          var rank = TREE[id].rank + (selectorSort === 'obs' && TREE[id].obs ? ' · ' + formatObs(TREE[id].obs) : '');
-          return '<li><button class="option" data-id="' + id + '">' +
-                 '<span>' + escapeHtml(TREE[id].name) + '</span>' +
-                 '<span class="rank">' + escapeHtml(rank) + '</span>' +
-                 '</button></li>';
-        }).join('');
-      }
-
       function isGenusSelected() {
         return state.current !== 'root' && TREE[state.current] && TREE[state.current].rank === '属';
       }
@@ -751,64 +615,10 @@
       }
 
       function renderSelector() {
-        if (DIFF === 'simple') { renderSimpleOptions(); return; }
-        renderBreadcrumb();
-        if (els.searchInput && els.searchInput.value.trim()) renderSearch();
-        else renderOptions();
-        var genusMode = isGenusSelected();
-        if (els.speciesWrap) els.speciesWrap.hidden = !genusMode;
-        els.submit.disabled = state.current === 'root' || state.locked || !state.imageReady;
-      }
-
-      function renderSearch() {
-        var q = (els.searchInput.value || '').trim().toLowerCase();
-        if (!q) {
-          renderOptions();
-          return;
-        }
-        var hits = [];
-        Object.keys(TREE).forEach(function (id) {
-          if (TREE[id].name && TREE[id].name.toLowerCase().indexOf(q) !== -1) {
-            hits.push({ kind: 'taxon', id: id, name: TREE[id].name, rank: TREE[id].rank, obs: TREE[id].obs || 0 });
-          }
-        });
-        SPECIES.forEach(function (sp) {
-          if ((sp.name && sp.name.toLowerCase().indexOf(q) !== -1) ||
-              (sp.sci && sp.sci.toLowerCase().indexOf(q) !== -1)) {
-            hits.push({ kind: 'species', id: sp.id, name: sp.name, rank: '种', obs: obsOf('species:' + sp.id), sp: sp });
-          }
-        });
-        if (selectorSort === 'obs') {
-          hits.sort(function (a, b) { return b.obs - a.obs; });
-        } else if (window.BioNameSort) {
-          hits.sort(function (a, b) { return window.BioNameSort.compare(a.name, b.name); });
-        }
-        hits = hits.slice(0, 60);
-        if (!hits.length) {
-          els.options.innerHTML = '<li style="padding:16px;color:#8a8779;font-size:14px">没有匹配的分类或物种</li>';
-          return;
-        }
-        els.options.innerHTML = hits.map(function (h) {
-          if (h.kind === 'species') {
-            return '<li><button class="option" data-species="' + h.id + '">' +
-                   '<span>' + escapeHtml(h.name) + '</span>' +
-                   '<span class="rank">种 · ' + formatObs(h.obs) + '</span>' +
-                   '</button></li>';
-          }
-          return '<li><button class="option" data-id="' + h.id + '">' +
-                 '<span>' + escapeHtml(h.name) + '</span>' +
-                 '<span class="rank">' + escapeHtml(h.rank || '') +
-                 (selectorSort === 'obs' ? ' · ' + formatObs(h.obs) : '') + '</span>' +
-                 '</button></li>';
-        }).join('');
-      }
-
-      function selectSpecies(sp) {
-        if (state.locked) return;
-        state.current = sp.genus;
-        els.speciesInput.value = sp.name;
-        els.searchInput.value = '';
-        renderSelector();
+        if (!selectorUI) return;
+        if (DIFF === 'simple') selectorUI.setChoices(state.options, submitChoice);
+        else selectorUI.syncSelection(state.current, state.speciesGuess);
+        selectorUI.setLocked(state.locked || !state.imageReady);
       }
 
       /* ---------------- 渲染：图片 ---------------- */
@@ -831,8 +641,7 @@
           state.imageReady = true;
           state.roundStart = Date.now();
           if (loading) loading.remove();
-          if (DIFF === 'simple') renderSimpleOptions();
-          else renderSelector();
+          renderSelector();
         }
 
         if (img.complete && img.naturalWidth) begin();
@@ -1043,17 +852,6 @@
         return opts;
       }
 
-      function renderSimpleOptions() {
-        if (DIFF !== 'simple') return;
-        els.selector.classList.add('simple');
-        els.options.innerHTML = state.options.map(function (sp) {
-          return '<li><button class="option simple-choice" data-choice="' + sp.id + '"' +
-            (state.imageReady ? '' : ' disabled') + '>' +
-            '<span>' + escapeHtml(sp.name) + '<small>' + escapeHtml(sp.sci || '') + '</small></span>' +
-            '</button></li>';
-        }).join('');
-      }
-
       function submitChoice(id) {
         if (DIFF !== 'simple' || state.locked || !state.imageReady) return;
         var sp = state.answer;
@@ -1094,6 +892,7 @@
         }
         state.locked = false;
         state.current = 'root';
+        state.speciesGuess = '';
         state.choice = null;
         state.imageReady = false;
         state.roundStart = 0;
@@ -1107,20 +906,14 @@
               ? (DIFF === 'simple' ? '简单 · ' : '困难 · ') + '第 ' + state.round + ' / ' + TOTAL_ROUNDS + ' 题'
               : '第 ' + state.round + ' 题');
         els.result.classList.remove('open');
-        if (els.searchInput) els.searchInput.value = '';
-        if (els.speciesInput) els.speciesInput.value = '';
-        if (DIFF === 'simple') renderSimpleOptions();
-        else {
-          els.selector.classList.remove('simple');
-          renderSelector();
-        }
+        renderSelector();
         renderStage(state.answer);
       }
 
       function submitGuess() {
         if (state.locked || state.current === 'root' || !state.imageReady) return;
         state.locked = true;
-        els.submit.disabled = true;
+        if (selectorUI) selectorUI.setLocked(true);
 
         var sp = state.answer;
         var guessIds = lineageIds(state.current);
@@ -1138,7 +931,7 @@
         var factor = timeFactor(elapsed);
         var score = Math.round(base * factor * state.multiplier);
 
-        var speciesGuess = isGenusSelected() ? (els.speciesInput.value || '').trim() : '';
+        var speciesGuess = isGenusSelected() ? (state.speciesGuess || '').trim() : '';
         var speciesHit = guessIsGenus && speciesMatches(sp, speciesGuess);
         if (speciesHit) {
           if (MODE === 'single' || MODE === 'daily') score += 200;
@@ -1194,25 +987,22 @@
 
       function maybeLoadGenera(id) {
         if (!window.BioTreeExt) return;
-        if (!TREE[id] || TREE[id].rank !== '科') return;
+        if (!id || id === 'root' || !TREE[id] || TREE[id].rank !== '科') return;
         if (childrenOf(id).length) return;
         if (state.loadingFamily === id) return;
         state.loadingFamily = id;
-        els.options.innerHTML = '<li style="padding:16px;color:#8a8779;font-size:14px">正在加载属…</li>';
+        setSelectorNote('正在加载属…');
         window.BioTreeExt.fetchGenera(TREE, id, function () {
           state.loadingFamily = null;
-          if (state.current === id) renderSelector();
+          setSelectorNote('');
+          if (state.current === id) selectorUI.refresh();
         });
       }
 
-      function goTo(id) {
-        if (state.locked) return;
-        state.current = id;
-        if (els.searchInput) els.searchInput.value = '';
-        if (els.speciesInput) els.speciesInput.value = '';
-        renderSelector();
-        els.options.scrollTop = 0;
-        maybeLoadGenera(id);
+      function setSelectorNote(text) {
+        if (!els.selectorNote) return;
+        els.selectorNote.textContent = text || '';
+        els.selectorNote.hidden = !text;
       }
 
       function rankColor(name) {
@@ -1366,61 +1156,6 @@
       }
 
       /* ---------------- 事件 ---------------- */
-      els.options.addEventListener('click', function (e) {
-        var btn = e.target.closest('.option');
-        if (!btn) return;
-        var choice = btn.getAttribute('data-choice');
-        if (choice) { submitChoice(choice); return; }
-        var spId = btn.getAttribute('data-species');
-        if (spId) {
-          var sp = SPECIES.find(function (s) { return s.id === spId; });
-          if (sp) selectSpecies(sp);
-          return;
-        }
-        goTo(btn.getAttribute('data-id'));
-      });
-
-      els.breadcrumb.addEventListener('click', function (e) {
-        var btn = e.target.closest('.crumb');
-        if (btn) goTo(btn.getAttribute('data-id'));
-      });
-
-      els.searchInput.addEventListener('input', function () {
-        renderSelector();
-      });
-      els.searchInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          if (isGenusSelected() && !els.searchInput.value.trim()) { submitGuess(); return; }
-          var first = els.options.querySelector('.option');
-          if (first) {
-            var sp = first.getAttribute('data-species');
-            if (sp) {
-              var found = SPECIES.find(function (s) { return s.id === sp; });
-              if (found) selectSpecies(found);
-            } else {
-              goTo(first.getAttribute('data-id'));
-            }
-          }
-        } else if (e.key === 'Escape') {
-          els.searchInput.value = '';
-          renderOptions();
-        }
-      });
-
-      els.sortBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          selectorSort = btn.getAttribute('data-sort');
-          try { localStorage.setItem('bioguessr_selector_sort', selectorSort); } catch (e) { /* ignore */ }
-          els.searchInput.value = '';
-          els.sortBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
-          renderSelector();
-        });
-      });
-      els.sortBtns.forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-sort') === selectorSort);
-      });
-
-      els.submit.addEventListener('click', submitGuess);
       els.nextBtn.addEventListener('click', function () {
         if ((MODE === 'single' || MODE === 'daily') && state.round >= TOTAL_ROUNDS) showSummary();
         else startRound();
