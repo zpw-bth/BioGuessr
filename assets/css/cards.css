@@ -6,6 +6,17 @@
  *   <div class="card bio-card tier1">...</div>
  *   <button class="slot bio-card tier3">...</button>
  */
+:root {
+  --bio-tier1: #3f6fb5;
+  --bio-tier1-rgb: 63, 111, 181;
+  --bio-tier2: #3a7d5c;
+  --bio-tier2-rgb: 58, 125, 92;
+  --bio-tier3: #c9d0d6;
+  --bio-tier3-rgb: 205, 216, 226;
+  --bio-tier4: #8f3733;
+  --bio-tier4-rgb: 143, 55, 51;
+}
+
 .bio-card {
   --bio-tier: #3a7d5c;
   --bio-tier-rgb: 58, 125, 92;

@@ -69,6 +69,7 @@
   </div>
 </div>
 
+<script src="data/util.js"></script>
 <script src="data/cloud_config.js"></script>
 <script src="data/cloud.js"></script>
 <script>
@@ -76,6 +77,7 @@
   'use strict';
   var params = new URLSearchParams(location.search || '');
   var type = params.get('type') || 'daily';
+  var esc = window.BioUtil.escapeHtml;
   if (['daily', 'elo', 'tower'].indexOf(type) < 0) type = 'daily';
 
   var TITLES = {
@@ -100,11 +102,6 @@
   function localDay() {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
   }
   function myUid() {
     try { return JSON.parse(localStorage.getItem('bioguessr_user_v1') || '{}').uid; }

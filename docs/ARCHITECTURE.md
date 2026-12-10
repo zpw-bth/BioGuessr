@@ -114,8 +114,21 @@ score  = round(base * timeFactor * multiplier)
 
 - 统一面包屑、搜索、排序、物种输入、确定按钮。
 - 负责树导航、搜索、`CHILDREN` 构建和根节点 `parent=null` 的处理。
-- 爬塔已使用；其他模式的历史选择器样式以同一套 CSS 为基准，后续可逐步迁移。
+- 爬塔、在线匹配已使用；猜题 / 双人仍保留各自逻辑，后续继续迁移。
 - 注意：迁移时不要同时保留旧的 `.selector/.crumb/.options` 内联样式，否则会互相覆盖。
+
+## 共享工具函数
+
+`data/util.js` 提供：
+
+- `BioUtil.escapeHtml` / `escapeXml`
+- `BioUtil.formatObs`
+- `BioUtil.baseScore` / `timeFactor` / `simpleTimeFactor`
+- `BioUtil.lineageIds(tree, id)`
+- `BioUtil.childrenOf(tree, id, sortMode)`
+- `BioUtil.colorFor` / `initialOf`
+
+猜题、双人、在线、个人中心、主页、排行、公开主页、派对已使用；新增页面不要复制这些函数。
 
 ## 当前难度入口
 

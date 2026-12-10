@@ -33,6 +33,7 @@ $dataFiles = @(
   "name_sort.js",
   "protected.js",
   "cards.js",
+  "util.js",
   "selector.js",
   "extinct_effect.js"
 )
@@ -109,6 +110,7 @@ $required = @(
   "data\tree.js",
   "data\selector.js",
   "data\cards.js",
+  "data\util.js",
   "data\protected.js",
   "data\collection.js",
   "data\coins.js",

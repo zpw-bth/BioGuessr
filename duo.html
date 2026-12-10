@@ -814,7 +814,8 @@
     <img id="lightboxImg" alt="大图">
   </div>
 
-  <script src="data/tree.js"></script>
+  <script src="data/util.js"></script>
+<script src="data/tree.js"></script>
   <script src="data/tree_ext.js"></script>
   <script src="data/collection.js"></script>
   <script src="data/coins.js"></script>
@@ -837,6 +838,13 @@
 
       var TREE = DATA.tree;
       var SPECIES = DATA.species;
+      var escapeHtml = window.BioUtil.escapeHtml;
+      var formatObs = window.BioUtil.formatObs;
+      var baseScoreForLevels = window.BioUtil.baseScore;
+      var timeFactor = window.BioUtil.timeFactor;
+      var simpleTimeFactor = window.BioUtil.simpleTimeFactor;
+      var lineageIds = function (id) { return window.BioUtil.lineageIds(TREE, id); };
+      var childrenOf = function (id, mode) { return window.BioUtil.childrenOf(TREE, id, mode); };
       var DIFF = new URLSearchParams(location.search || '').get('diff') === 'simple' ? 'simple' : 'hard';
       var COUNTDOWN_SECONDS = 15;
 
@@ -872,28 +880,6 @@
         sortChildren();
       }
 
-      function formatObs(n) {
-        n = Number(n) || 0;
-        if (n >= 1000000000) return (n / 1000000000).toFixed(1).replace(/\.0$/, '') + 'b';
-        if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'm';
-        if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-        return String(n);
-      }
-
-      function childrenOf(id, mode) {
-        var ids = (CHILDREN[id] || []).slice();
-        if (mode === 'obs') {
-          ids.sort(function (a, b) {
-            var d = (TREE[b].obs || 0) - (TREE[a].obs || 0);
-            if (d) return d;
-            return window.BioNameSort ? window.BioNameSort.compare(TREE[a].name, TREE[b].name) : 0;
-          });
-        } else if (window.BioNameSort) {
-          ids.sort(function (a, b) { return window.BioNameSort.compare(TREE[a].name, TREE[b].name); });
-        }
-        return ids;
-      }
-
       function searchResultsFor(p) {
         var q = p.search.trim().toLowerCase();
         var hits = [];
@@ -913,16 +899,6 @@
         return hits.slice(0, 60);
       }
 
-      function lineageIds(id) {
-        var out = [];
-        var cur = id;
-        while (cur && cur !== 'root') {
-          out.unshift(cur);
-          cur = TREE[cur].parent;
-        }
-        return out;
-      }
-
       function answerLineageIds(sp) {
         return lineageIds(sp.genus).concat(['species:' + sp.id]);
       }
@@ -937,12 +913,6 @@
           return id;
         }
         return TREE[id] ? TREE[id].name : id;
-      }
-
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-        });
       }
 
       /* ---------------- 状态 ---------------- */
@@ -1422,26 +1392,8 @@
       }
 
       // 与单人模式一致：界=1 … 属=6，几何曲线 100 → 1000
-      function baseScoreForLevels(levels) {
-        if (levels <= 0) return 0;
-        if (levels >= 6) return 1000;
-        return Math.round(100 + 900 * Math.pow((levels - 1) / 5, 1.3));
-      }
-
       // 25 秒内满分，60 秒线性衰减到一半
-      function timeFactor(seconds) {
-        if (seconds <= 25) return 1;
-        if (seconds >= 60) return 0.5;
-        return 1 - 0.5 * (seconds - 25) / 35;
-      }
-
       // 简单模式：5 秒内满分，30 秒衰减到一半
-      function simpleTimeFactor(seconds) {
-        if (seconds <= 5) return 1;
-        if (seconds >= 30) return 0.5;
-        return 1 - 0.5 * (seconds - 5) / 25;
-      }
-
       function pickOptions(sp) {
         var pool = SPECIES.filter(function (s) { return s.img && s.id !== sp.id; });
         for (var i = pool.length - 1; i > 0; i--) {

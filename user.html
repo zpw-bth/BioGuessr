@@ -51,6 +51,7 @@
     <div class="msg">加载中…</div>
   </div>
 </div>
+<script src="data/util.js"></script>
 <script src="data/cloud_config.js"></script>
 <script src="data/cloud.js"></script>
 <script src="data/codex.js"></script>
@@ -61,6 +62,9 @@
   var params = new URLSearchParams(location.search || '');
   var uid = Number(params.get('uid'));
   var root = document.getElementById('card');
+  var esc = window.BioUtil.escapeHtml;
+  var colorFor = window.BioUtil.colorFor;
+  var initialOf = window.BioUtil.initialOf;
 
   var CARD_MAP = (function () {
     var map = {};
@@ -78,18 +82,7 @@
     return map;
   })();
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-  }
-  function colorFor(name) {
-    var palette = ['#3a7d5c', '#b06a3b', '#5b6fb0', '#8a5ca8', '#a8455e', '#3f8a8a'];
-    var h = 0; name = String(name || '');
-    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-    return palette[h % palette.length];
-  }
-  function initial(name) { return String(name || '?').trim().slice(0, 1) || '?'; }
+  
   function titleHTML(title, role) {
     var text = title || (role === 'dev' ? '开发者' : role === 'admin' ? '管理员' : '观察员');
     var cls = text === '开发者' ? 'dev' : text === '管理员' ? 'admin' : '';
@@ -97,7 +90,7 @@
   }
   function avatarHTML(avatar, name) {
     if (avatar) return '<div class="avatar"><img src="' + esc(avatar) + '" alt=""></div>';
-    return '<div class="avatar" style="background:' + colorFor(name) + '">' + esc(initial(name)) + '</div>';
+    return '<div class="avatar" style="background:' + colorFor(name) + '">' + esc(initialOf(name)) + '</div>';
   }
   function showMessage(html) { root.innerHTML = '<div class="msg">' + html + '</div>'; }
 

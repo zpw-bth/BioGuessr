@@ -183,11 +183,13 @@
     </div>
   </div>
 
-  <script src="data/cloud_config.js"></script>
+  <script src="data/util.js"></script>
+<script src="data/cloud_config.js"></script>
   <script src="data/cloud.js"></script>
   <script>
     (function () {
       'use strict';
+      var esc = window.BioUtil.escapeHtml;
 
       var params = new URLSearchParams(location.search || '');
       var S = {
@@ -225,12 +227,6 @@
 
       var originalTitle = document.title;
       var titleTimer = null;
-
-      function esc(s) {
-        return String(s === null || s === undefined ? '' : s)
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-      }
 
       function diffLabel(d) { return d === 'simple' ? '简单版' : '困难版'; }
 

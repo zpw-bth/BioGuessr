@@ -525,7 +525,8 @@
     <img id="lightboxImg" alt="">
   </div>
 
-  <script src="data/tree.js"></script>
+  <script src="data/util.js"></script>
+<script src="data/tree.js"></script>
   <script src="data/tree_ext.js"></script>
   <script src="data/collection.js"></script>
   <script src="data/coins.js"></script>
@@ -547,6 +548,13 @@
 
       var TREE = DATA.tree;
       var SPECIES = DATA.species;
+      var escapeHtml = window.BioUtil.escapeHtml;
+      var formatObs = window.BioUtil.formatObs;
+      var baseScoreForLevels = window.BioUtil.baseScore;
+      var timeFactor = window.BioUtil.timeFactor;
+      var simpleTimeFactor = window.BioUtil.simpleTimeFactor;
+      var lineageIds = function (id) { return window.BioUtil.lineageIds(TREE, id); };
+      var childrenOf = function (id) { return window.BioUtil.childrenOf(TREE, id, selectorSort); };
       if (window.BioTreeExt) window.BioTreeExt.load(TREE);
 
       var params = new URLSearchParams(location.search || '');
@@ -674,48 +682,12 @@
       };
 
       /* ---------------- 分类工具 ---------------- */
-      function formatObs(n) {
-        n = Number(n) || 0;
-        if (n >= 1000000000) return (n / 1000000000).toFixed(1).replace(/\.0$/, '') + 'b';
-        if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'm';
-        if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-        return String(n);
-      }
-
-      function childrenOf(id) {
-        var ids = id === 'root'
-          ? Object.keys(TREE).filter(function (k) { return TREE[k].parent === null; })
-          : Object.keys(TREE).filter(function (k) { return TREE[k].parent === id; });
-        if (selectorSort === 'obs') {
-          ids.sort(function (a, b) {
-            var d = (TREE[b].obs || 0) - (TREE[a].obs || 0);
-            if (d) return d;
-            return window.BioNameSort ? window.BioNameSort.compare(TREE[a].name, TREE[b].name) : 0;
-          });
-        } else if (window.BioNameSort) {
-          ids.sort(function (a, b) {
-            return window.BioNameSort.compare(TREE[a].name, TREE[b].name);
-          });
-        }
-        return ids;
-      }
-
       function obsOf(id) {
         if (id && id.indexOf('species:') === 0) {
           var sp = SPECIES.find(function (s) { return s.id === id.slice(8); });
           return sp && TREE[sp.genus] ? (TREE[sp.genus].obs || 0) : 0;
         }
         return TREE[id] ? (TREE[id].obs || 0) : 0;
-      }
-
-      function lineageIds(id) {
-        var out = [];
-        var cur = id;
-        while (cur && cur !== 'root') {
-          out.unshift(cur);
-          cur = TREE[cur].parent;
-        }
-        return out;
       }
 
       function answerLineageIds(sp) {
@@ -732,12 +704,6 @@
           return id;
         }
         return TREE[id] ? TREE[id].name : id;
-      }
-
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-        });
       }
 
       /* ---------------- 渲染：选择器 ---------------- */
@@ -1057,28 +1023,8 @@
       }
 
       // 界=1 ... 属=6; geometric curve: 100 at 界, 1000 at 属, accelerating.
-      function baseScoreForLevels(levels) {
-        if (levels <= 0) return 0;
-        if (levels >= 6) return 1000;
-        // Mildly exponential: enough separation at low levels without the
-        // steep jump of a pure geometric curve.
-        return Math.round(100 + 900 * Math.pow((levels - 1) / 5, 1.3));
-      }
-
       // Full score until 25s, linear decay to half at 60s, then stays at half.
-      function timeFactor(seconds) {
-        if (seconds <= 25) return 1;
-        if (seconds >= 60) return 0.5;
-        return 1 - 0.5 * (seconds - 25) / 35;
-      }
-
       // Full score until 5s, linear decay to half at 30s (simple mode).
-      function simpleTimeFactor(seconds) {
-        if (seconds <= 5) return 1;
-        if (seconds >= 30) return 0.5;
-        return 1 - 0.5 * (seconds - 5) / 25;
-      }
-
       function pickOptions(sp) {
         var pool = SPECIES.filter(function (s) { return s.img && s.id !== sp.id; });
         for (var i = pool.length - 1; i > 0; i--) {

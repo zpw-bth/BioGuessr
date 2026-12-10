@@ -271,6 +271,22 @@
       render();
     }
 
+    function setSelection(id, species) {
+      state.simple = false;
+      root.classList.remove('simple');
+      state.current = id || 'root';
+      state.speciesGuess = species || '';
+      state.search = '';
+      render();
+    }
+    function syncSelection(id, species) {
+      state.simple = false;
+      root.classList.remove('simple');
+      state.current = id || 'root';
+      state.speciesGuess = species || '';
+      render();
+    }
+
     function setChoices(list, onPick) {
       state.simple = true;
       state.choices = Array.isArray(list) ? list.slice() : [];
@@ -301,6 +317,8 @@
     return {
       reset: reset,
       setLocked: setLocked,
+      setSelection: setSelection,
+      syncSelection: syncSelection,
       setChoices: setChoices,
       setTaxonomy: setTaxonomy,
       getSelection: getSelection,

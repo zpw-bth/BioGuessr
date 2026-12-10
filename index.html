@@ -598,7 +598,8 @@
     </div>
   </div>
 
-  <script src="data/coins.js"></script>
+  <script src="data/util.js"></script>
+<script src="data/coins.js"></script>
   <script src="data/cloud_config.js"></script>
   <script src="data/cloud.js"></script>
   <script>
@@ -606,6 +607,8 @@
       'use strict';
 
       var STORAGE_KEY = 'bioguessr_user_v1';
+      var colorFor = window.BioUtil.colorFor;
+      var initialOf = window.BioUtil.initialOf;
       var INITIAL_SCORE = 1000;
       var PALETTE = ['#3a7d5c', '#b06a3b', '#5b6fb0', '#8a5ca8', '#a8455e', '#3f8a8a'];
 
@@ -631,17 +634,6 @@
         } catch (e) {
           return null;
         }
-      }
-
-      function colorFor(name) {
-        var h = 0;
-        for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-        return PALETTE[h % PALETTE.length];
-      }
-
-      function initialOf(name) {
-        var chars = Array.from(name.trim());
-        return chars.length ? chars[0].toUpperCase() : '?';
       }
 
       function toast(msg) {

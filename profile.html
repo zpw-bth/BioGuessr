@@ -1134,7 +1134,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/collection.js"></script>
+  <script src="data/util.js"></script>
+<script src="data/collection.js"></script>
   <script src="data/codex.js"></script>
 <script src="data/cards.js"></script>
   <script src="data/coins.js"></script>
@@ -1265,23 +1266,6 @@
         } catch (e) { /* 忽略存储失败（如隐私模式） */ }
       }
 
-      function colorFor(name) {
-        var h = 0;
-        for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-        return PALETTE[h % PALETTE.length];
-      }
-
-      function initialOf(name) {
-        var chars = Array.from(name.trim());
-        return chars.length ? chars[0].toUpperCase() : '?';
-      }
-
-      function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-        });
-      }
-
       function toast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
@@ -1296,6 +1280,9 @@
       var editDraft = null; // null=未改动，''=移除头像，dataURL=新头像
       var selectedTitle = '';
       var CODEX_CATS = (window.CODEX_DATA && window.CODEX_DATA.categories) || [];
+      var escapeHtml = window.BioUtil.escapeHtml;
+      var colorFor = window.BioUtil.colorFor;
+      var initialOf = window.BioUtil.initialOf;
 
       function tabFromHash() {
         var h = String(location.hash || '').replace(/^#/, '');
