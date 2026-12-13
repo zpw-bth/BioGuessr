@@ -4,7 +4,7 @@
   var el = null;
   var timer = null;
   var lastKey = '';
-  var colors = ['#c0564c', '#8f3733', '#ddb4aa'];
+  var colors = ['#f8fbfd', '#dbe6ee', '#aebec9'];
   // x%, y%, tx(px), ty(px), size(px), duration(s), delay(s), color index
   var seeds = [
     [7, 16, -92, -48, 22, 5.4, .1, 0], [22, 7, -56, -88, 17, 6.1, 1.3, 2],

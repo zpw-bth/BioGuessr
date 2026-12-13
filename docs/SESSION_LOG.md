@@ -57,7 +57,7 @@
 - 扩库成果提交推送：题库 583 → 916（新增 333 种），图片 1,037 → 1,693（约 245 MB）；`audit_data.py` 0 problems，140/140 图鉴 sci 都在题库。
 - 文档同步：AGENTS / docs/README / BUILD_AND_ASSETS / GAMEPLAY 的规模数字，根 README 的难度开关、保护权重 2x、抽卡 v4 概率表等过时描述。
 - 爬塔技能图标重做：保留线稿，按等级加升级外框 / 角饰 / 底座方块，卡片边框与图标按等级配色，右上角 `Lv.x`。
-- 灭绝（tier3）卡改成 Phigros「躁域」风格：红色断续方块边框 + 10–17px 大颗粒 `steps` 离散跳变；用户明确 EW 暗红静态边框保留不动。
+- 灭绝（tier3）卡改成 Phigros「躁域」结构：断续方块边框 + 10–17px 大颗粒 `steps` 离散跳变；配色按用户澄清保留**原来的灰白无彩色系**，EW 暗红静态边框保留不动。
 - 新增共享 `assets/css/extinct-noise.css`、`data/extinct_noise.js`，三处页面各自的粒子 seeds/CSS 收敛到共享组件；对局遭遇特效、舞台/奖励卡、抽卡全屏演出颗粒同步放大。
 
 ## 待办 / 可继续

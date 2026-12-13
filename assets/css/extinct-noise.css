@@ -2,14 +2,15 @@
  *
  * Takes the "block area" from Phigros as the reference: a bounded, glitchy
  * field made of discrete blocks instead of a smooth glow, with visibly larger
- * grain. Only tier3 is affected; tier4 (EW) keeps its static dark-red frame.
+ * grain. Extinct stays in its original gray-white palette; only tier3 is
+ * affected, tier4 (EW) keeps its static dark-red frame.
  *
  * Card markup: <div class="card bio-card tier3"> ... BioExtinctNoise.html() ...
  * The noise layer must stay outside any filter:grayscale() container.
  */
 
 .bio-card.tier3 {
-  --noise-red: #b0463f;
+  --noise-ink: #e8eef3;
   isolation: isolate;
 }
 
@@ -20,15 +21,15 @@
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(rgba(176, 70, 63, .85), rgba(176, 70, 63, .85)) top left / 10px 10px no-repeat,
-    linear-gradient(rgba(176, 70, 63, .55), rgba(176, 70, 63, .55)) top right / 6px 6px no-repeat,
-    linear-gradient(rgba(176, 70, 63, .55), rgba(176, 70, 63, .55)) bottom left / 6px 6px no-repeat,
-    linear-gradient(rgba(176, 70, 63, .85), rgba(176, 70, 63, .85)) bottom right / 10px 10px no-repeat,
-    repeating-linear-gradient(90deg, rgba(176, 70, 63, .8) 0 9px, rgba(176, 70, 63, .18) 9px 13px, transparent 13px 21px) top left / 100% 4px no-repeat,
-    repeating-linear-gradient(90deg, rgba(176, 70, 63, .8) 0 9px, rgba(176, 70, 63, .18) 9px 13px, transparent 13px 21px) bottom left / 100% 4px no-repeat,
-    repeating-linear-gradient(180deg, rgba(176, 70, 63, .8) 0 9px, rgba(176, 70, 63, .18) 9px 13px, transparent 13px 21px) top left / 4px 100% no-repeat,
-    repeating-linear-gradient(180deg, rgba(176, 70, 63, .8) 0 9px, rgba(176, 70, 63, .18) 9px 13px, transparent 13px 21px) top right / 4px 100% no-repeat;
-  filter: drop-shadow(0 0 4px rgba(176, 70, 63, .3));
+    linear-gradient(rgba(232, 238, 243, .9), rgba(232, 238, 243, .9)) top left / 10px 10px no-repeat,
+    linear-gradient(rgba(205, 216, 226, .6), rgba(205, 216, 226, .6)) top right / 6px 6px no-repeat,
+    linear-gradient(rgba(205, 216, 226, .6), rgba(205, 216, 226, .6)) bottom left / 6px 6px no-repeat,
+    linear-gradient(rgba(232, 238, 243, .9), rgba(232, 238, 243, .9)) bottom right / 10px 10px no-repeat,
+    repeating-linear-gradient(90deg, rgba(232, 238, 243, .85) 0 9px, rgba(205, 216, 226, .22) 9px 13px, transparent 13px 21px) top left / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, rgba(232, 238, 243, .85) 0 9px, rgba(205, 216, 226, .22) 9px 13px, transparent 13px 21px) bottom left / 100% 4px no-repeat,
+    repeating-linear-gradient(180deg, rgba(232, 238, 243, .85) 0 9px, rgba(205, 216, 226, .22) 9px 13px, transparent 13px 21px) top left / 4px 100% no-repeat,
+    repeating-linear-gradient(180deg, rgba(232, 238, 243, .85) 0 9px, rgba(205, 216, 226, .22) 9px 13px, transparent 13px 21px) top right / 4px 100% no-repeat;
+  filter: drop-shadow(0 0 4px rgba(225, 235, 244, .45));
   animation: noiseFrame 2.6s steps(4, end) infinite;
 }
 
@@ -54,7 +55,7 @@
   width: var(--s);
   height: var(--s);
   background: var(--nc);
-  box-shadow: 0 0 0 1px rgba(38, 14, 14, .32);
+  box-shadow: 0 0 0 1px rgba(30, 38, 44, .3), 0 0 7px rgba(235, 244, 252, .5);
   opacity: 0;
   animation: noiseBlock var(--d) steps(1, end) infinite;
   animation-delay: var(--delay);

@@ -11,8 +11,8 @@
   --bio-tier1-rgb: 63, 111, 181;
   --bio-tier2: #3a7d5c;
   --bio-tier2-rgb: 58, 125, 92;
-  --bio-tier3: #b0463f;
-  --bio-tier3-rgb: 176, 70, 63;
+  --bio-tier3: #c9d0d6;
+  --bio-tier3-rgb: 205, 216, 226;
   --bio-tier4: #8f3733;
   --bio-tier4-rgb: 143, 55, 51;
 }
@@ -64,14 +64,14 @@
 }
 
 .bio-card.tier3 {
-  --bio-tier: #b0463f;
-  --bio-tier-rgb: 176, 70, 63;
+  --bio-tier: #c9d0d6;
+  --bio-tier-rgb: 205, 216, 226;
   --bio-ring: 2px;
-  --bio-glow-1: 14px;
-  --bio-glow-2: 30px;
+  --bio-glow-1: 22px;
+  --bio-glow-2: 48px;
   --bio-ring-alpha: .5;
-  --bio-glow-1-alpha: .28;
-  --bio-glow-2-alpha: .12;
+  --bio-glow-1-alpha: .55;
+  --bio-glow-2-alpha: .25;
 }
 
 .bio-card.tier4 {

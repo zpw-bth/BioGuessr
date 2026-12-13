@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var COLORS = ['#c0564c', '#8f3733', '#ddb4aa'];
+  var COLORS = ['#f8fbfd', '#dbe6ee', '#aebec9'];
 
   // x%, y%, tx(px), ty(px), size(px), duration(s), delay(s), color index
   var SEEDS = [

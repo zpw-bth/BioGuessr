@@ -21,20 +21,20 @@
 }
 
 .stage.is-protected.tier3 {
-  border-color: #b0463f;
+  border-color: #c9d0d6;
   animation: extinctStageGlitch 2.6s steps(2, end) infinite;
 }
 
 @keyframes extinctStageGlitch {
   0%, 100% {
-    box-shadow: 0 0 0 2px rgba(176, 70, 63, .6),
-                0 0 18px rgba(176, 70, 63, .38),
-                0 0 40px rgba(176, 70, 63, .18);
+    box-shadow: 0 0 0 2px rgba(205, 216, 226, .65),
+                0 0 18px rgba(205, 216, 226, .5),
+                0 0 40px rgba(205, 216, 226, .25);
   }
   50% {
-    box-shadow: 0 0 0 3px rgba(176, 70, 63, .5),
-                0 0 26px rgba(176, 70, 63, .48),
-                0 0 48px rgba(176, 70, 63, .22);
+    box-shadow: 0 0 0 3px rgba(232, 238, 243, .6),
+                0 0 26px rgba(205, 216, 226, .62),
+                0 0 48px rgba(205, 216, 226, .3);
   }
 }
 
@@ -96,8 +96,8 @@
 }
 
 .protect-award.tier3 {
-  border-color: #b0463f;
-  box-shadow: 0 0 16px rgba(176, 70, 63, .28);
+  border-color: #c9d0d6;
+  box-shadow: 0 0 16px rgba(205, 216, 226, .35);
 }
 
 .protect-award.tier4 {
@@ -122,7 +122,7 @@
 }
 
 .protect-award.tier2 .pa-img { border-color: #3a7d5c; }
-.protect-award.tier3 .pa-img { border-color: #b0463f; }
+.protect-award.tier3 .pa-img { border-color: #c9d0d6; }
 .protect-award.tier4 .pa-img { border-color: #8f3733; }
 
 .protect-award .pa-body {
@@ -148,7 +148,7 @@
 }
 
 .protect-award.tier2 .pa-tag { color: #2f6b4c; }
-.protect-award.tier3 .pa-tag { color: #a0413a; }
+.protect-award.tier3 .pa-tag { color: #7d878f; }
 .protect-award.tier4 .pa-tag { color: #8f3733; }
 
 .protect-award .pa-count {
@@ -183,7 +183,7 @@
 }
 
 .protect-award.tier2 .pa-fill { background: #3a7d5c; }
-.protect-award.tier3 .pa-fill { background: #b0463f; }
+.protect-award.tier3 .pa-fill { background: #c9d0d6; }
 .protect-award.tier4 .pa-fill { background: #8f3733; }
 
 .protect-award.is-owned .pa-count { color: #c99a1f; }
