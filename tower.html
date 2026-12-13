@@ -125,18 +125,29 @@
 
   .skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
   .skill {
-    border: 2px solid var(--line); border-radius: 12px; background: #faf8f2;
+    --skill-tone: #7b858c;
+    position: relative;
+    border: 2px solid var(--skill-tone); border-radius: 12px; background: #faf8f2;
     min-height: 220px; padding: 18px 10px 14px; text-align: center;
     cursor: pointer; font-family: inherit; display: flex; flex-direction: column;
     align-items: center; justify-content: space-between; gap: 10px;
     transition: background .14s ease, transform .14s ease, box-shadow .14s ease;
   }
+  .skill.lv1 { --skill-tone: #7b858c; }
+  .skill.lv2 { --skill-tone: #3f6fb5; }
+  .skill.lv3 { --skill-tone: #b88b1e; }
+  .skill.lv4 { --skill-tone: #a83b33; }
   .skill:hover { background: #f0ecdf; transform: translateY(-2px); box-shadow: 0 6px 0 rgba(20,20,15,.08); }
-  .skill-icon { color: var(--ink); height: 58px; display: grid; place-items: center; }
+  .skill-icon { color: var(--skill-tone); height: 58px; display: grid; place-items: center; }
   .skill-icon svg { width: 52px; height: 52px; display: block; }
+  .skill-lv {
+    position: absolute; top: 6px; right: 8px;
+    font-size: 10px; font-weight: 800; letter-spacing: .04em;
+    color: var(--skill-tone); opacity: .9;
+  }
   .skill b { display: block; font-size: 14px; line-height: 1.35; }
   .skill small { display: block; margin-top: 2px; color: var(--muted); font-size: 10.5px; line-height: 1.5; }
-  .skill.gift { border-color: #b88b1e; }
+  .skill.gift { background: #fdf8ea; }
 
   .settle-list { margin: 16px 0 6px; max-height: 220px; overflow-y: auto; border-top: 1.5px solid #e2ded2; }
   .settle-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1.5px solid #e2ded2; font-size: 12.5px; }
@@ -799,11 +810,25 @@ body.tower-gray .app, body.tower-gray .run-summary {
     }
   }
 
-  function skillBars(level) {
-    var out = '';
+  // Upgrade language shared by all four skill kinds, like building levels:
+  // a frame, corner studs, a second rim and a growing row of base pips.
+  function skillFrame(level) {
     var n = Math.max(1, Math.min(4, Number(level) || 1));
+    if (n < 2) return '';
+    var out = '<rect x="5.5" y="5.5" width="37" height="37" rx="7" stroke-width="' +
+      (n >= 4 ? 2 : 1.2) + '" opacity=".7"/>';
+    if (n >= 3) out += '<path d="M6 8h5M42 8h-5M6 40h5M42 40h-5" stroke-width="2.4" opacity=".8"/>';
+    if (n >= 4) out += '<rect x="2.5" y="2.5" width="43" height="43" rx="9" stroke-width=".8" opacity=".45"/>' +
+      '<path d="M21 2.5h6M21 45.5h6" stroke-width="2.6"/>';
+    return out;
+  }
+
+  function skillPips(level) {
+    var n = Math.max(1, Math.min(4, Number(level) || 1));
+    var start = 24 - (n * 5.2 - 1.2) / 2;
+    var out = '';
     for (var i = 0; i < n; i++) {
-      out += '<rect x="34" y="' + (37 - i * 4) + '" width="4.5" height="2" rx="1" fill="currentColor" stroke="none"/>';
+      out += '<rect x="' + (start + i * 5.2).toFixed(1) + '" y="43" width="4" height="3" rx=".6" fill="currentColor" stroke="none"/>';
     }
     return out;
   }
@@ -827,7 +852,7 @@ body.tower-gray .app, body.tower-gray .run-summary {
     }
     return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      body + skillBars(level) + '</svg>';
+      body + skillFrame(level) + skillPips(level) + '</svg>';
   }
 
   function makeSkill(kind) {
@@ -890,7 +915,8 @@ body.tower-gray .app, body.tower-gray .run-summary {
     els.skillTitle.textContent = '第 ' + S.bonusFor + '.5 层 · 选择技能';
     els.skillFloor.textContent = S.bonusFor;
     els.skillList.innerHTML = skills.map(function (s, i) {
-      return '<button class="skill' + (s.kind === 'hint' ? ' gift' : '') + '" data-skill="' + i + '">' +
+      return '<button class="skill lv' + s.level + (s.kind === 'hint' ? ' gift' : '') + '" data-skill="' + i + '">' +
+        '<span class="skill-lv">Lv.' + s.level + '</span>' +
         '<span class="skill-icon">' + skillIcon(s.kind, s.level, s.variant) + '</span>' +
         '<b>' + esc(s.title) + '</b><small>' + esc(s.desc) + '</small></button>';
     }).join('');
