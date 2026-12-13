@@ -1,0 +1,76 @@
+/* Noise field for IUCN-extinct (tier3) cards.
+ *
+ * Takes the "block area" from Phigros as the reference: a bounded, glitchy
+ * field made of discrete blocks instead of a smooth glow, with visibly larger
+ * grain. Only tier3 is affected; tier4 (EW) keeps its static dark-red frame.
+ *
+ * Card markup: <div class="card bio-card tier3"> ... BioExtinctNoise.html() ...
+ * The noise layer must stay outside any filter:grayscale() container.
+ */
+
+.bio-card.tier3 {
+  --noise-red: #b0463f;
+  isolation: isolate;
+}
+
+.bio-card.tier3::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(176, 70, 63, .85), rgba(176, 70, 63, .85)) top left / 10px 10px no-repeat,
+    linear-gradient(rgba(176, 70, 63, .55), rgba(176, 70, 63, .55)) top right / 6px 6px no-repeat,
+    linear-gradient(rgba(176, 70, 63, .55), rgba(176, 70, 63, .55)) bottom left / 6px 6px no-repeat,
+    linear-gradient(rgba(176, 70, 63, .85), rgba(176, 70, 63, .85)) bottom right / 10px 10px no-repeat,
+    repeating-linear-gradient(90deg, rgba(176, 70, 63, .8) 0 9px, rgba(176, 70, 63, .18) 9px 13px, transparent 13px 21px) top left / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, rgba(176, 70, 63, .8) 0 9px, rgba(176, 70, 63, .18) 9px 13px, transparent 13px 21px) bottom left / 100% 4px no-repeat,
+    repeating-linear-gradient(180deg, rgba(176, 70, 63, .8) 0 9px, rgba(176, 70, 63, .18) 9px 13px, transparent 13px 21px) top left / 4px 100% no-repeat,
+    repeating-linear-gradient(180deg, rgba(176, 70, 63, .8) 0 9px, rgba(176, 70, 63, .18) 9px 13px, transparent 13px 21px) top right / 4px 100% no-repeat;
+  filter: drop-shadow(0 0 4px rgba(176, 70, 63, .3));
+  animation: noiseFrame 2.6s steps(4, end) infinite;
+}
+
+@keyframes noiseFrame {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(1px, 0); }
+  50% { transform: translate(-1px, 1px); }
+  75% { transform: translate(0, -1px); }
+}
+
+.extinct-noise {
+  position: absolute;
+  inset: -26px;
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.extinct-noise i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  background: var(--nc);
+  box-shadow: 0 0 0 1px rgba(38, 14, 14, .32);
+  opacity: 0;
+  animation: noiseBlock var(--d) steps(1, end) infinite;
+  animation-delay: var(--delay);
+  will-change: transform, opacity;
+}
+
+@keyframes noiseBlock {
+  0%, 6% { transform: translate(0, 0) scale(1); opacity: 0; }
+  7%, 22% { transform: translate(0, 0) scale(1); opacity: .92; }
+  23%, 45% { transform: translate(var(--tx), calc(var(--ty) * .38)) scale(1); opacity: .6; }
+  46%, 62% { transform: translate(calc(var(--tx) * .62), calc(var(--ty) * .8)) scale(1.08); opacity: .88; }
+  63%, 84% { transform: translate(var(--tx), var(--ty)) scale(.86); opacity: .48; }
+  85%, 100% { transform: translate(var(--tx), var(--ty)) scale(.7); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-card.tier3::before { animation: none; }
+  .extinct-noise i { animation: none; opacity: .5; }
+}

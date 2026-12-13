@@ -35,7 +35,8 @@ $dataFiles = @(
   "cards.js",
   "util.js",
   "selector.js",
-  "extinct_effect.js"
+  "extinct_effect.js",
+  "extinct_noise.js"
 )
 
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
@@ -55,6 +56,7 @@ Copy-Item (Join-Path $Root "assets\css\protected.css") (Join-Path $Dest "assets\
 Copy-Item (Join-Path $Root "assets\css\extinct-encounter.css") (Join-Path $Dest "assets\css\extinct-encounter.css") -Force
 Copy-Item (Join-Path $Root "assets\css\selector.css") (Join-Path $Dest "assets\css\selector.css") -Force
 Copy-Item (Join-Path $Root "assets\css\cards.css") (Join-Path $Dest "assets\css\cards.css") -Force
+Copy-Item (Join-Path $Root "assets\css\extinct-noise.css") (Join-Path $Dest "assets\css\extinct-noise.css") -Force
 Copy-Item (Join-Path $Root "assets\codex\*") (Join-Path $Dest "assets\codex") -Force -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $Root "assets\icon.svg") (Join-Path $Dest "assets\icon.svg") -Force
 Copy-Item (Join-Path $Root "assets\icon-192.png") (Join-Path $Dest "assets\icon-192.png") -Force
@@ -116,8 +118,10 @@ $required = @(
   "data\coins.js",
   "data\codex.js",
   "data\extinct_effect.js",
+  "data\extinct_noise.js",
   "assets\css\selector.css",
   "assets\css\cards.css",
+  "assets\css\extinct-noise.css",
   "assets\css\protected.css",
   "assets\css\extinct-encounter.css"
 )
