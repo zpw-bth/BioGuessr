@@ -1583,26 +1583,23 @@
         return '单人';
       }
 
-      function hpPercent(hp, maxHp) {
+      function hpValue(hp, maxHp) {
         if (typeof hp !== 'number') return '--';
         var max = typeof maxHp === 'number' && maxHp > 0 ? maxHp : 1500;
-        return Math.round(Math.max(0, Math.min(1, hp / max)) * 100) + '%';
+        return String(Math.round(Math.max(0, Math.min(1, hp / max)) * 100));
       }
 
-      function pvpSideLabels(match) {
-        if (match.mode === 'duo') return { left: '左', right: '右' };
-        if (match.role === 'p1') return { left: '你', right: '对手' };
-        if (match.role === 'p2') return { left: '对手', right: '你' };
-        return { left: 'P1', right: 'P2' };
+      function pvpValues(match, left, right) {
+        if (match.mode === 'online' && match.role === 'p2') return [right, left];
+        return [left, right];
       }
 
       function hpSummary(match) {
         var max = match.maxHp || 1500;
-        var labels = pvpSideLabels(match);
-        var leftHp = match.left && match.left.hp;
-        var rightHp = match.right && match.right.hp;
-        return '剩余血量 ' + labels.left + ' ' + hpPercent(leftHp, max) +
-          ' : ' + labels.right + ' ' + hpPercent(rightHp, max);
+        var pair = pvpValues(match,
+          match.left && match.left.hp,
+          match.right && match.right.hp);
+        return hpValue(pair[0], max) + ' : ' + hpValue(pair[1], max);
       }
 
       function openReplay(match) {
@@ -1614,10 +1611,12 @@
           : '对局复盘';
         replaySub.textContent = formatDate(match.ts) + ' · ' +
           (pvp ? hpSummary(match) : '总分 ' + (match.total || 0));
-        var labels = pvpSideLabels(match);
         replayRounds.innerHTML = (match.rounds || []).map(function (r, i) {
           var detail = pvp
-            ? labels.left + ' ' + (r.leftScore || 0) + ' 分 : ' + labels.right + ' ' + (r.rightScore || 0) + ' 分'
+            ? (function () {
+                var pair = pvpValues(match, r.leftScore || 0, r.rightScore || 0);
+                return pair[0] + ' : ' + pair[1];
+              })()
             : (r.score || 0) + ' 分';
           return '<button class="round-btn' + (i === 0 ? ' active' : '') + '" data-i="' + i + '">' +
                  '第 ' + (i + 1) + ' 题 · ' + detail + '</button>';
@@ -1633,7 +1632,6 @@
         var btns = replayRounds.querySelectorAll('.round-btn');
         for (var k = 0; k < btns.length; k++) btns[k].classList.toggle('active', k === i);
         var pvp = isPvpHistory(replayMatch);
-        var labels = pvpSideLabels(replayMatch);
         var heading =
           '<img src="' + escapeHtml(r.img || '') + '" alt="">' +
           '<p class="replay-name">' + escapeHtml(r.name || '') + '</p>' +
@@ -1641,17 +1639,11 @@
         var body;
         if (pvp) {
           var max = replayMatch.maxHp || 1500;
+          var score = pvpValues(replayMatch, r.leftScore || 0, r.rightScore || 0);
+          var hps = pvpValues(replayMatch, r.hpLeft, r.hpRight);
           body =
-            '<p class="replay-sub">' + labels.left + ' ' + (r.leftScore || 0) + ' 分 : ' +
-              labels.right + ' ' + (r.rightScore || 0) + ' 分</p>' +
-            '<p class="replay-sub">本回合后血量 ' + labels.left + ' ' +
-              hpPercent(r.hpLeft, max) + ' : ' + labels.right + ' ' + hpPercent(r.hpRight, max) + '</p>' +
-            ((r.leftSpeciesHit || r.rightSpeciesHit)
-              ? '<p class="replay-sub">' +
-                (r.leftSpeciesHit ? labels.left + '种名命中' : '') +
-                (r.leftSpeciesHit && r.rightSpeciesHit ? '、' : '') +
-                (r.rightSpeciesHit ? labels.right + '种名命中' : '') + '</p>'
-              : '') +
+            '<p class="replay-sub">' + score[0] + ' : ' + score[1] + '</p>' +
+            '<p class="replay-sub">' + hpValue(hps[0], max) + ' : ' + hpValue(hps[1], max) + '</p>' +
             '<div class="replay-tree">' + (r.svg || '') + '</div>' +
             '<a class="replay-link" href="' + wikiUrl(r) + '" target="_blank" rel="noopener">查看百科</a>';
         } else {
