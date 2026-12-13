@@ -2,8 +2,8 @@
  *
  * Usage: card.innerHTML += window.BioExtinctNoise.html();
  * Styling lives in assets/css/extinct-noise.css.
- * Blocks jump between discrete positions (CSS steps) instead of drifting,
- * which is what gives the Phigros-style glitch feel.
+ * Larger gray-white blocks drift outward; the irregular stepped card frame
+ * comes from the shared CSS, not from this script.
  */
 (function () {
   'use strict';

@@ -1,9 +1,9 @@
 /* Noise field for IUCN-extinct (tier3) cards.
  *
- * Takes the "block area" from Phigros as the reference: a bounded, glitchy
- * field made of discrete blocks instead of a smooth glow, with visibly larger
- * grain. Extinct stays in its original gray-white palette; only tier3 is
- * affected, tier4 (EW) keeps its static dark-red frame.
+ * The extinct card keeps its original gray-white drifting particles, now
+ * larger. The frame is an IRREGULAR stepped polygon (Phigros "block area"
+ * silhouette), not a regular ribbon or a smooth glow. Extinct stays gray-white;
+ * tier4 (EW) keeps its static dark-red frame.
  *
  * Card markup: <div class="card bio-card tier3"> ... BioExtinctNoise.html() ...
  * The noise layer must stay outside any filter:grayscale() container.
@@ -17,30 +17,24 @@
 .bio-card.tier3::before {
   content: '';
   position: absolute;
-  inset: -6px;
+  inset: -8px;
   z-index: -1;
   pointer-events: none;
-  background:
-    linear-gradient(rgba(232, 238, 243, .9), rgba(232, 238, 243, .9)) top left / 10px 10px no-repeat,
-    linear-gradient(rgba(205, 216, 226, .6), rgba(205, 216, 226, .6)) top right / 6px 6px no-repeat,
-    linear-gradient(rgba(205, 216, 226, .6), rgba(205, 216, 226, .6)) bottom left / 6px 6px no-repeat,
-    linear-gradient(rgba(232, 238, 243, .9), rgba(232, 238, 243, .9)) bottom right / 10px 10px no-repeat,
-    repeating-linear-gradient(90deg, rgba(232, 238, 243, .85) 0 9px, rgba(205, 216, 226, .22) 9px 13px, transparent 13px 21px) top left / 100% 4px no-repeat,
-    repeating-linear-gradient(90deg, rgba(232, 238, 243, .85) 0 9px, rgba(205, 216, 226, .22) 9px 13px, transparent 13px 21px) bottom left / 100% 4px no-repeat,
-    repeating-linear-gradient(180deg, rgba(232, 238, 243, .85) 0 9px, rgba(205, 216, 226, .22) 9px 13px, transparent 13px 21px) top left / 4px 100% no-repeat,
-    repeating-linear-gradient(180deg, rgba(232, 238, 243, .85) 0 9px, rgba(205, 216, 226, .22) 9px 13px, transparent 13px 21px) top right / 4px 100% no-repeat;
-  filter: drop-shadow(0 0 4px rgba(225, 235, 244, .45));
-  animation: noiseFrame 2.6s steps(4, end) infinite;
-}
-
-@keyframes noiseFrame {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(1px, 0); }
-  50% { transform: translate(-1px, 1px); }
-  75% { transform: translate(0, -1px); }
+  background: #e8eef3;
+  clip-path: polygon(
+    0% 5%, 4% 5%, 4% 0%, 18% 0%, 18% 3%, 34% 3%, 34% 0%, 52% 0%, 52% 4%,
+    70% 4%, 70% 0%, 86% 0%, 86% 2%, 100% 2%,
+    100% 16%, 96% 16%, 96% 32%, 100% 32%, 100% 50%, 97% 50%, 97% 66%,
+    100% 66%, 100% 84%, 95% 84%, 95% 100%,
+    80% 100%, 80% 96%, 62% 96%, 62% 100%, 44% 100%, 44% 97%,
+    26% 97%, 26% 100%, 10% 100%, 10% 95%, 0% 95%,
+    0% 76%, 3% 76%, 3% 58%, 0% 58%, 0% 40%, 2% 40%, 2% 22%, 0% 22%
+  );
+  filter: drop-shadow(0 0 5px rgba(225, 235, 244, .6));
 }
 
 .extinct-noise {
+  display: block;
   position: absolute;
   inset: -26px;
   z-index: 6;
@@ -57,21 +51,18 @@
   background: var(--nc);
   box-shadow: 0 0 0 1px rgba(30, 38, 44, .3), 0 0 7px rgba(235, 244, 252, .5);
   opacity: 0;
-  animation: noiseBlock var(--d) steps(1, end) infinite;
+  animation: noiseDrift var(--d) linear infinite;
   animation-delay: var(--delay);
   will-change: transform, opacity;
 }
 
-@keyframes noiseBlock {
-  0%, 6% { transform: translate(0, 0) scale(1); opacity: 0; }
-  7%, 22% { transform: translate(0, 0) scale(1); opacity: .92; }
-  23%, 45% { transform: translate(var(--tx), calc(var(--ty) * .38)) scale(1); opacity: .6; }
-  46%, 62% { transform: translate(calc(var(--tx) * .62), calc(var(--ty) * .8)) scale(1.08); opacity: .88; }
-  63%, 84% { transform: translate(var(--tx), var(--ty)) scale(.86); opacity: .48; }
-  85%, 100% { transform: translate(var(--tx), var(--ty)) scale(.7); opacity: 0; }
+@keyframes noiseDrift {
+  0% { transform: translate(0, 0) scale(.65); opacity: 0; }
+  12% { opacity: 1; }
+  72% { opacity: .7; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(1.15); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bio-card.tier3::before { animation: none; }
   .extinct-noise i { animation: none; opacity: .5; }
 }

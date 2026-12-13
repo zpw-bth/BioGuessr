@@ -85,7 +85,7 @@ BioProtected.paintAward(el,res) // 结算奖励卡
 |---|---|---|
 | 1 | animal1 / plant1 | 蓝色，中等发光 |
 | 2 | animal2 / plant2 | 绿色，弱发光 |
-| 3 | extinct | 灰白断续方块边框 + 外溢大颗粒（噪域） |
+| 3 | extinct | 灰白异形（参差方块）边框 + 外溢飘散大颗粒 |
 | 4 | ew（IUCN 野外灭绝） | 暗红色静态发光 |
 
 题目权重：`tier 1` 和 `tier 3` 为 2 倍，其余（含 tier 4）为 1 倍。

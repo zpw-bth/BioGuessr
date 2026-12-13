@@ -22,20 +22,9 @@
 
 .stage.is-protected.tier3 {
   border-color: #c9d0d6;
-  animation: extinctStageGlitch 2.6s steps(2, end) infinite;
-}
-
-@keyframes extinctStageGlitch {
-  0%, 100% {
-    box-shadow: 0 0 0 2px rgba(205, 216, 226, .65),
-                0 0 18px rgba(205, 216, 226, .5),
-                0 0 40px rgba(205, 216, 226, .25);
-  }
-  50% {
-    box-shadow: 0 0 0 3px rgba(232, 238, 243, .6),
-                0 0 26px rgba(205, 216, 226, .62),
-                0 0 48px rgba(205, 216, 226, .3);
-  }
+  box-shadow: 0 0 0 2px rgba(205, 216, 226, .65),
+              0 0 24px rgba(205, 216, 226, .7),
+              0 0 52px rgba(205, 216, 226, .32);
 }
 
 .stage.is-protected.tier4 {

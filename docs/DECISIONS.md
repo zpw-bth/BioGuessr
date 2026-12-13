@@ -4,17 +4,17 @@
 
 ## 图鉴与边框
 
-### 灭绝噪域（Phigros「躁域」风格，灰白色系）
+### 灭绝：灰白异形边框 + 飘散大颗粒
 
-- 用户要的是 Phigros 4.0 躁域 / 红区的**结构与颗粒感**（断续方块边框 + 明显故障感、颗粒更大），**不是红色配色**。灭绝卡必须保持原来的灰白无彩色系（`#c9d0d6` / `#e8eef3` / `#f8fbfd`）。
-- 曾误改成红色并推送，已按用户澄清整体回退配色，躁域结构与离散跳变动画保留。
-- 唯一来源：`assets/css/extinct-noise.css`（样式）+ `data/extinct_noise.js`（`BioExtinctNoise.html()` 生成颗粒）。
-  - 已接入完整图鉴、抽卡单抽/十连、个人中心图鉴墙、装备槽/选择器（共享 `bio-card tier3`）。
-  - 边框由 `.bio-card.tier3::before` 的四边 repeating-gradient + 四角实心块组成，配 `noiseFrame` 错帧。
-  - 颗粒 10–17px（旧版 4–6px），20 个，三档灰白（`#f8fbfd` / `#dbe6ee` / `#aebec9`），`noiseBlock` 用 `steps(1, end)` **离散跳变**，不是线性飘散 —— 这是故障感的关键。
+- 用户要的是参照 Phigros 躁域的**异形轮廓**：参差凸起的方块边缘，**不是规整的"彩带"边框**，也不是红色配色。灭绝卡保持原来的灰白无彩色系（`#c9d0d6` / `#e8eef3` / `#f8fbfd`）。
+- 飘散的灰白**动态粒子必须保留可见**：原来是 4–6px 线性飘散，现在放大到 10–17px 但仍用 `linear infinite` 向外飘散（`noiseDrift`），不要改成 `steps` 跳变 —— 跳变会让粒子看起来"消失"。
+- 唯一来源：`assets/css/extinct-noise.css`（异形边框 + 飘散动画）+ `data/extinct_noise.js`（`BioExtinctNoise.html()` 生成颗粒）。
+  - 已接入完整图鉴、抽卡单抽/十连、个人中心图鉴墙（共享 `bio-card tier3`）。
+  - 异形边框由 `.bio-card.tier3::before` 的 `clip-path: polygon(...)` 阶梯轮廓实现，`inset: -8px`，灰白填充；不要再改回 repeating-gradient 的四边带。
+  - 粒子 20 个，三档灰白（`#f8fbfd` / `#dbe6ee` / `#aebec9`），`display: block` 的 `.extinct-noise` 容器 `inset: -26px`；卡面必须 `overflow: visible`，否则粒子被裁切看不到。
 - 粒子不能放到 `filter: grayscale()` 的容器里，否则灰阶会把它一起吃掉。
-- `assets/css/protected.css` 的 tier3 舞台与奖励卡保持灰白但加离散跳变；`assets/css/extinct-encounter.css` + `data/extinct_effect.js` 对局遭遇特效也用同款灰白大颗粒跳变。
-- 抽卡整卡全屏演出仍是**整页黑白 8 秒**（既有仪式），只是颗粒放大到 20–32px 并改成 `steps` 跳变；期间 `body.extinct-on .app` 的 grayscale 与灰白卡面天然一致。
+- `assets/css/extinct-encounter.css` + `data/extinct_effect.js` 的对局遭遇特效、`gacha.html` 的全屏演出都用同款灰白**线性飘散**，只是颗粒更大（16–27px / 20–32px）。
+- `assets/css/protected.css` 的 tier3 舞台与奖励卡是静态灰白发光，不做跳变。
 - 完整图鉴灭绝网格：4 列，最大约 170px。
 
 ### 野外灭绝（ew）
@@ -22,7 +22,7 @@
 - 10 个 IUCN EW 物种。
 - 边框是**静态暗红发光**，无粒子。
 - 发光梯度：二级 < 一级 < 野外灭绝。
-- 灭绝保持灰白噪域特殊样式（见上）。
+- 灭绝保持灰白异形边框 + 飘散大颗粒（见上）。
 - 红色最终使用 `#8f3733` 附近，不用原来的亮红。
 - 图鉴、个人中心、装备槽、选择器、抽卡全部同步。
 
