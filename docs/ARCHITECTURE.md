@@ -98,7 +98,7 @@ score  = round(base * timeFactor * multiplier)
 - `bio-card tierN` 负责边框、tier 颜色、静态发光和 tier3/tier4 标题配色
 - `BioCards.tierOf(categoryKey)` 统一 category → tier 映射
 - 已接入：完整图鉴、个人中心图鉴墙/装备槽/装备选择器、抽卡单抽/十连、公开主页装备
-- 灭绝动态粒子仍属于 tier3 页面自身（尺寸不同），其余静态边框不再重复写
+- 灭绝（tier3）的躁域边框与颗粒由 `assets/css/extinct-noise.css` + `data/extinct_noise.js` 统一提供，页面只在卡面里调用 `BioExtinctNoise.html()`；其余静态边框不再重复写
 
 新增卡面时只加：
 

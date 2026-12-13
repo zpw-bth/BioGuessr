@@ -11,7 +11,8 @@
 | `window.BioCoins` | `data/coins.js` | 生态币、签到、消费 |
 | `window.BioCloud` | `data/cloud.js` | Supabase 会话、云存档、RPC、金币同步 |
 | `window.BioProtected` | `data/protected.js` | `sci -> 图鉴卡`、保护等级、舞台发光、奖励绘制 |
-| `window.BioExtinctEffect` | `data/extinct_effect.js` | 灭绝物种非阻塞遭遇特效 |
+| `window.BioExtinctEffect` | `data/extinct_effect.js` | 灭绝物种非阻塞遭遇特效（大颗粒噪域） |
+| `window.BioExtinctNoise` | `data/extinct_noise.js` | `html()` 生成 tier3 卡面大颗粒故障方块 |
 | `window.BioNameSort` | `data/name_sort.js` | 中文/拉丁名排序 |
 | `window.BioSelector` | `data/selector.js` | 共享分类选择器组件，爬塔/在线/猜题/双人已接入 |
 | `window.BioCards` | `data/cards.js` | category → tier 映射；卡牌 tier 统一为 1–4 |
@@ -84,7 +85,7 @@ BioProtected.paintAward(el,res) // 结算奖励卡
 |---|---|---|
 | 1 | animal1 / plant1 | 蓝色，中等发光 |
 | 2 | animal2 / plant2 | 绿色，弱发光 |
-| 3 | extinct | 灰白粗边 + 外溢粒子 |
+| 3 | extinct | 红色断续方块边框 + 外溢大颗粒（躁域） |
 | 4 | ew（IUCN 野外灭绝） | 暗红色静态发光 |
 
 题目权重：`tier 1` 和 `tier 3` 为 2 倍，其余（含 tier 4）为 1 倍。
