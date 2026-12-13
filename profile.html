@@ -1601,8 +1601,8 @@
         var labels = pvpSideLabels(match);
         var leftHp = match.left && match.left.hp;
         var rightHp = match.right && match.right.hp;
-        return '剩余血量 · ' + labels.left + ' ' + hpPercent(leftHp, max) +
-          ' · ' + labels.right + ' ' + hpPercent(rightHp, max);
+        return '剩余血量 ' + labels.left + ' ' + hpPercent(leftHp, max) +
+          ' : ' + labels.right + ' ' + hpPercent(rightHp, max);
       }
 
       function openReplay(match) {
@@ -1617,7 +1617,7 @@
         var labels = pvpSideLabels(match);
         replayRounds.innerHTML = (match.rounds || []).map(function (r, i) {
           var detail = pvp
-            ? labels.left + ' ' + (r.leftScore || 0) + ' 分 · ' + labels.right + ' ' + (r.rightScore || 0) + ' 分'
+            ? labels.left + ' ' + (r.leftScore || 0) + ' 分 : ' + labels.right + ' ' + (r.rightScore || 0) + ' 分'
             : (r.score || 0) + ' 分';
           return '<button class="round-btn' + (i === 0 ? ' active' : '') + '" data-i="' + i + '">' +
                  '第 ' + (i + 1) + ' 题 · ' + detail + '</button>';
@@ -1642,14 +1642,14 @@
         if (pvp) {
           var max = replayMatch.maxHp || 1500;
           body =
-            '<p class="replay-sub">' + labels.left + ' ' + (r.leftScore || 0) + ' 分 · ' +
+            '<p class="replay-sub">' + labels.left + ' ' + (r.leftScore || 0) + ' 分 : ' +
               labels.right + ' ' + (r.rightScore || 0) + ' 分</p>' +
-            '<p class="replay-sub">本回合后血量 · ' + labels.left + ' ' +
-              hpPercent(r.hpLeft, max) + ' · ' + labels.right + ' ' + hpPercent(r.hpRight, max) + '</p>' +
+            '<p class="replay-sub">本回合后血量 ' + labels.left + ' ' +
+              hpPercent(r.hpLeft, max) + ' : ' + labels.right + ' ' + hpPercent(r.hpRight, max) + '</p>' +
             ((r.leftSpeciesHit || r.rightSpeciesHit)
               ? '<p class="replay-sub">' +
                 (r.leftSpeciesHit ? labels.left + '种名命中' : '') +
-                (r.leftSpeciesHit && r.rightSpeciesHit ? ' · ' : '') +
+                (r.leftSpeciesHit && r.rightSpeciesHit ? '、' : '') +
                 (r.rightSpeciesHit ? labels.right + '种名命中' : '') + '</p>'
               : '') +
             '<div class="replay-tree">' + (r.svg || '') + '</div>' +
