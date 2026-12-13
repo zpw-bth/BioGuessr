@@ -1571,14 +1571,56 @@
         return 'https://www.inaturalist.org/taxa/search?q=' + encodeURIComponent(r.sci || r.name || '');
       }
 
+      function isPvpHistory(match) {
+        return !!match && (match.mode === 'duo' || match.mode === 'online');
+      }
+
+      function historyLabel(match) {
+        if (!match) return '对局';
+        if (match.mode === 'duo') return '双人同屏';
+        if (match.mode === 'online') return '在线匹配';
+        if (match.mode === 'daily') return '每日挑战';
+        return '单人';
+      }
+
+      function hpPercent(hp, maxHp) {
+        if (typeof hp !== 'number') return '--';
+        var max = typeof maxHp === 'number' && maxHp > 0 ? maxHp : 1500;
+        return Math.round(Math.max(0, Math.min(1, hp / max)) * 100) + '%';
+      }
+
+      function pvpSideLabels(match) {
+        if (match.mode === 'duo') return { left: '左', right: '右' };
+        if (match.role === 'p1') return { left: '你', right: '对手' };
+        if (match.role === 'p2') return { left: '对手', right: '你' };
+        return { left: 'P1', right: 'P2' };
+      }
+
+      function hpSummary(match) {
+        var max = match.maxHp || 1500;
+        var labels = pvpSideLabels(match);
+        var leftHp = match.left && match.left.hp;
+        var rightHp = match.right && match.right.hp;
+        return '剩余血量 · ' + labels.left + ' ' + hpPercent(leftHp, max) +
+          ' · ' + labels.right + ' ' + hpPercent(rightHp, max);
+      }
+
       function openReplay(match) {
         if (!match) return;
         replayMatch = match;
-        replayTitle.textContent = '对局复盘';
-        replaySub.textContent = formatDate(match.ts) + ' · 总分 ' + (match.total || 0);
+        var pvp = isPvpHistory(match);
+        replayTitle.textContent = pvp
+          ? (match.mode === 'duo' ? '双人同屏复盘' : '在线匹配复盘')
+          : '对局复盘';
+        replaySub.textContent = formatDate(match.ts) + ' · ' +
+          (pvp ? hpSummary(match) : '总分 ' + (match.total || 0));
+        var labels = pvpSideLabels(match);
         replayRounds.innerHTML = (match.rounds || []).map(function (r, i) {
+          var detail = pvp
+            ? labels.left + ' ' + (r.leftScore || 0) + ' 分 · ' + labels.right + ' ' + (r.rightScore || 0) + ' 分'
+            : (r.score || 0) + ' 分';
           return '<button class="round-btn' + (i === 0 ? ' active' : '') + '" data-i="' + i + '">' +
-                 '第 ' + (i + 1) + ' 题 · ' + (r.score || 0) + ' 分</button>';
+                 '第 ' + (i + 1) + ' 题 · ' + detail + '</button>';
         }).join('');
         renderReplayRound(0);
         replayOverlay.classList.add('open');
@@ -1590,16 +1632,38 @@
         if (!r) { replayDetail.innerHTML = ''; return; }
         var btns = replayRounds.querySelectorAll('.round-btn');
         for (var k = 0; k < btns.length; k++) btns[k].classList.toggle('active', k === i);
-        var secs = Math.round(r.elapsed || 0);
-        var time = Math.floor(secs / 60) + ':' + ('0' + (secs % 60)).slice(-2);
-        replayDetail.innerHTML =
+        var pvp = isPvpHistory(replayMatch);
+        var labels = pvpSideLabels(replayMatch);
+        var heading =
           '<img src="' + escapeHtml(r.img || '') + '" alt="">' +
           '<p class="replay-name">' + escapeHtml(r.name || '') + '</p>' +
-          '<p class="replay-sci">' + escapeHtml(r.sci || '') + '</p>' +
-          '<p class="replay-sub">得分 ' + (r.score || 0) + ' · 用时 ' + time + '</p>' +
-          (r.speciesHit ? '<p class="replay-sub">种名命中 +200</p>' : '') +
-          '<div class="replay-tree">' + (r.svg || '') + '</div>' +
-          '<a class="replay-link" href="' + wikiUrl(r) + '" target="_blank" rel="noopener">查看百科</a>';
+          '<p class="replay-sci">' + escapeHtml(r.sci || '') + '</p>';
+        var body;
+        if (pvp) {
+          var max = replayMatch.maxHp || 1500;
+          body =
+            '<p class="replay-sub">' + labels.left + ' ' + (r.leftScore || 0) + ' 分 · ' +
+              labels.right + ' ' + (r.rightScore || 0) + ' 分</p>' +
+            '<p class="replay-sub">本回合后血量 · ' + labels.left + ' ' +
+              hpPercent(r.hpLeft, max) + ' · ' + labels.right + ' ' + hpPercent(r.hpRight, max) + '</p>' +
+            ((r.leftSpeciesHit || r.rightSpeciesHit)
+              ? '<p class="replay-sub">' +
+                (r.leftSpeciesHit ? labels.left + '种名命中' : '') +
+                (r.leftSpeciesHit && r.rightSpeciesHit ? ' · ' : '') +
+                (r.rightSpeciesHit ? labels.right + '种名命中' : '') + '</p>'
+              : '') +
+            '<div class="replay-tree">' + (r.svg || '') + '</div>' +
+            '<a class="replay-link" href="' + wikiUrl(r) + '" target="_blank" rel="noopener">查看百科</a>';
+        } else {
+          var secs = Math.round(r.elapsed || 0);
+          var time = Math.floor(secs / 60) + ':' + ('0' + (secs % 60)).slice(-2);
+          body =
+            '<p class="replay-sub">得分 ' + (r.score || 0) + ' · 用时 ' + time + '</p>' +
+            (r.speciesHit ? '<p class="replay-sub">种名命中 +200</p>' : '') +
+            '<div class="replay-tree">' + (r.svg || '') + '</div>' +
+            '<a class="replay-link" href="' + wikiUrl(r) + '" target="_blank" rel="noopener">查看百科</a>';
+        }
+        replayDetail.innerHTML = heading + body;
       }
 
       function closeReplay() {
@@ -1816,12 +1880,18 @@
 
         var historyList = loadHistory();
         var historyRows = historyList.length ? historyList.map(function (h, i) {
-          var label = h.mode === 'daily' ? '每日挑战' : (h.mode === 'duo' ? '双人' : '单人');
-          var score = h.total != null ? h.total :
-            ((h.left && h.left.score) || 0) + ((h.right && h.right.score) || 0);
+          var label = historyLabel(h);
+          var detail;
+          if (isPvpHistory(h)) {
+            detail = hpSummary(h);
+          } else {
+            var score = h.total != null ? h.total :
+              ((h.left && h.left.score) || 0) + ((h.right && h.right.score) || 0);
+            detail = '总分 ' + score;
+          }
           return '<button class="history-row" data-history="' + i + '">' +
             '<span class="history-main"><strong>' + label + '</strong>' +
-              '<small>' + formatDate(h.ts) + ' · 总分 ' + score + '</small></span>' +
+              '<small>' + formatDate(h.ts) + ' · ' + detail + '</small></span>' +
             '<span class="history-arrow">查看复盘 ›</span>' +
           '</button>';
         }).join('') : '<p class="hint">还没有对局记录</p>';

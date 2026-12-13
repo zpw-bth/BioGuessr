@@ -1542,8 +1542,9 @@
             mode: 'duo',
             diff: DIFF,
             winner: els.winnerLine.textContent,
-            left: { score: state.total.left, hp: state.hp.left },
-            right: { score: state.total.right, hp: state.hp.right },
+            maxHp: MAX_HP,
+            left: { hp: state.hp.left },
+            right: { hp: state.hp.right },
             rounds: state.matchLog.slice()
           };
           var key = 'bioguessr_history_v1';

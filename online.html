@@ -1159,8 +1159,9 @@
           });
           var rec = {
             ts: Date.now(), mode: 'online', diff: S.diff, winner: data.winner,
-            left: { score: data.p1.total, hp: data.p1.hp },
-            right: { score: data.p2.total, hp: data.p2.hp },
+            role: S.role, maxHp: MAX_HP,
+            left: { hp: data.p1.hp },
+            right: { hp: data.p2.hp },
             rounds: rounds
           };
           var key = 'bioguessr_history_v1';
